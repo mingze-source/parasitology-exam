@@ -1,0 +1,64 @@
+# 部署與開發
+
+網站介紹見 [README](../README.md)，各功能的實作細節見 [HANDOFF](../HANDOFF.md)，增加題庫照片見 [PHOTO_BANK](../PHOTO_BANK.md)。
+
+- 前端：React + Vite + Tailwind
+- 資料庫與登入：Firebase（Firestore + Google 登入），設定在 `firebase-applet-config.json`
+- 手寫批改：Google 手寫輸入法引擎（依筆畫軌跡辨識，支援繁中與英文），辨識結果再用與打字模式相同的規則批改（學名逐字比對）。不需要任何 API key。
+
+## 部署到 Vercel
+
+1. 到 [vercel.com](https://vercel.com) 用 GitHub 登入 → **Add New → Project** → 選這個 repo → **Import**。
+2. 按 **Deploy**。照片不在 repo 裡，第一次部署前要先接上照片儲存空間（見下一節）；影像辨識模型在 `public/models/identify/`，不需要設定。完成後會得到一個 `xxx.vercel.app` 網址；可在 Settings → Domains 改成好記的名稱。
+3. 到 [Firebase 主控台](https://console.firebase.google.com) → 專案 `gen-lang-client-0504306787` → **Authentication → Settings → Authorized domains** → 加入你的 `xxx.vercel.app` 網域，否則 Google 登入會失敗。
+
+之後只要更新這個 repo 的程式碼，Vercel 就會自動重新部署，網址不變。
+
+## 照片
+
+題庫照片不放在 repo，存在 Vercel Blob 的**私有**儲存空間。每次部署時，`scripts/photo-store.mjs` 依 `content/photos.json` 的清單取回照片封裝檔，核對大小與 SHA-256 後才建置；缺檔或不符就中止部署，線上版本不受影響。網站仍由 `/api/learn` 和 `/api/learn-photos` 提供照片。
+
+1. Vercel → Storage → Create → Blob，存取方式選 **Private**，再連到這個專案。
+2. 第一次要把封裝檔放進去：在有封裝檔的電腦設定 `BLOB_READ_WRITE_TOKEN`，執行 `npm run photos`。
+
+照片各有作者與授權，逐張列在 `content/learn/bank.json` 的 `source`。部分照片不一定能隨程式碼散布，所以不放進 repo。
+
+## 本機執行（選用）
+
+需要 Node.js 22 以上。沒有照片儲存空間的權限時，網站照樣能開，只是題庫照片不會顯示。
+
+```bash
+npm install
+npm run dev                   # http://localhost:3000
+```
+
+## 測試
+
+```bash
+npm test                      # 批改規則、備註格式與影像辨識計分的測試
+```
+
+改了 `src/lib/grading.ts` 之後請先跑一次，確認沒有把對的判成錯、錯的判成對。
+
+## 更新 Firestore 規則
+
+`firestore.rules` 裡的擁有者信箱是佔位文字 `OWNER_EMAIL`，發布前要換成真正的信箱（不要 commit）。
+
+`firestore.rules` 改了之後不會自動生效，要到 Firebase 主控台 → Firestore Database → 規則，把檔案內容貼上並發布（或用 `firebase deploy --only firestore:rules`）。
+
+## 檔案結構
+
+| 路徑 | 說明 |
+|---|---|
+| `src/` | 前端網頁（React） |
+| `src/lib/handwritingRecognition.ts` | 手寫辨識（瀏覽器直接呼叫辨識引擎） |
+| `api/recognize-handwriting.ts` | 備援用的辨識轉送 API（瀏覽器直連失敗時使用） |
+| `api/_lib/inputTools.ts` | 轉送 API 的共用邏輯 |
+| `api/_lib/auth.ts` | 登入驗證與流量限制 |
+| `api/guest-pass.ts`、`api/_lib/guestPass.ts` | 免登入期間發給訪客的通行證 |
+| `src/learn/identify.ts` | 影像辨識：在瀏覽器裡執行模型、找目標（照片不上傳） |
+| `src/lib/identifyScore.ts` | 影像辨識的排名、門檻與判斷依據規則 |
+| `public/models/identify/` | 辨識模型、參考照片向量、各類測試成績（`meta.json`）與照片授權清單（`credits.csv`） |
+| `tests/` | 批改與影像辨識規則的測試 |
+| `server.ts` | 本機開發用伺服器 |
+| `firestore.rules` | Firestore 安全規則（需在 Firebase 主控台或 CLI 部署才會生效） |

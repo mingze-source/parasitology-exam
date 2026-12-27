@@ -1,64 +1,91 @@
-# 寄生蟲學全能跑考模擬系統
+<p align="center"><img src="public/logo.svg" width="96" alt="網站標誌：梨形鞭毛蟲"></p>
 
-寄生蟲學實驗跑考練習網站：20 秒限時看圖作答、打字／紙本／螢幕手寫三種作答方式、雷達圖能力分析、錯題本與後台題庫管理。
+<h1 align="center">寄生蟲學跑考</h1>
 
-- 前端：React + Vite + Tailwind
-- 資料庫與登入：Firebase（Firestore + Google 登入），設定在 `firebase-applet-config.json`
-- 手寫批改：Google 手寫輸入法引擎（依筆畫軌跡辨識，支援繁中與英文），辨識結果再用與打字模式相同的規則批改（學名逐字比對）。不需要任何 API key。
+<p align="center">看照片認蟲，從讀筆記、練跑考到考後檢討，都在同一個網站。</p>
 
-## 部署到 Vercel
+<p align="center"><a href="https://parasitology-test.vercel.app/"><b>打開網站 parasitology-test.vercel.app</b></a><br>免費，不用登入</p>
 
-1. 到 [vercel.com](https://vercel.com) 用 GitHub 登入 → **Add New → Project** → 選這個 repo → **Import**。
-2. 按 **Deploy**。照片不在 repo 裡，第一次部署前要先接上照片儲存空間（見下一節）；影像辨識模型在 `public/models/identify/`，不需要設定。完成後會得到一個 `xxx.vercel.app` 網址；可在 Settings → Domains 改成好記的名稱。
-3. 到 [Firebase 主控台](https://console.firebase.google.com) → 專案 `gen-lang-client-0504306787` → **Authentication → Settings → Authorized domains** → 加入你的 `xxx.vercel.app` 網域，否則 Google 登入會失敗。
+![首頁是一張手繪的實驗桌，中間是雙眼顯微鏡，旁邊有蟲卵掛圖、染劑和教學玻片](docs/images/home.webp)
 
-之後只要更新這個 repo 的程式碼，Vercel 就會自動重新部署，網址不變。
+寄生蟲學的「跑考」要在很短的時間內看標本、寫出蟲名。課本上的圖片少，長得像的蟲又多，考前很難自己練。這個網站把 5,821 張照片做成限時測驗，再接上每一種蟲的筆記，答錯了馬上知道差在哪裡。
 
-## 照片
+## 特色
 
-題庫照片不放在 repo，存在 Vercel Blob 的**私有**儲存空間。每次部署時，`scripts/photo-store.mjs` 依 `content/photos.json` 的清單取回照片封裝檔，核對大小與 SHA-256 後才建置；缺檔或不符就中止部署，線上版本不受影響。網站仍由 `/api/learn` 和 `/api/learn-photos` 提供照片。
+- **照著正式跑考練**：每題 20 秒，時間到自動換題。標準模擬考 50 題，寄生蟲與病媒約 90%、中間宿主約 9%。
+- **照片夠多**：5,821 張，涵蓋蟲卵、囊體、活動體、幼蟲、成蟲、病媒與中間宿主，也收了容易認錯的血球和雜質。
+- **考完就能檢討**：打字和手寫會自動批改，學名 2 分、中文名 1 分。每張照片都有解析，答錯時列出長得像的蟲。
+- **筆記和題目互通**：答錯一題，點一下就到那種蟲的筆記；讀完筆記，也能直接練那種蟲的題目。
+- **拍照就能辨識**：辨識模型在瀏覽器裡執行，照片不會上傳，結果還會附上判斷依據。
+- **自動安排複習**：錯題本和速記卡用 FSRS 記憶模型，依你的作答排出下次複習的時間。
 
-1. Vercel → Storage → Create → Blob，存取方式選 **Private**，再連到這個專案。
-2. 第一次要把封裝檔放進去：在有封裝檔的電腦設定 `BLOB_READ_WRITE_TOKEN`，執行 `npm run photos`。
+## 網站內容
 
-照片各有作者與授權，逐張列在 `content/learn/bank.json` 的 `source`。部分照片不一定能隨程式碼散布，所以不放進 repo。
-
-## 本機執行（選用）
-
-需要 Node.js 22 以上。沒有照片儲存空間的權限時，網站照樣能開，只是題庫照片不會顯示。
-
-```bash
-npm install
-npm run dev                   # http://localhost:3000
-```
-
-## 測試
-
-```bash
-npm test                      # 批改規則、備註格式與影像辨識計分的測試
-```
-
-改了 `src/lib/grading.ts` 之後請先跑一次，確認沒有把對的判成錯、錯的判成對。
-
-## 更新 Firestore 規則
-
-`firestore.rules` 裡的擁有者信箱是佔位文字 `OWNER_EMAIL`，發布前要換成真正的信箱（不要 commit）。
-
-`firestore.rules` 改了之後不會自動生效，要到 Firebase 主控台 → Firestore Database → 規則，把檔案內容貼上並發布（或用 `firebase deploy --only firestore:rules`）。
-
-## 檔案結構
-
-| 路徑 | 說明 |
+| | 數量 |
 |---|---|
-| `src/` | 前端網頁（React） |
-| `src/lib/handwritingRecognition.ts` | 手寫辨識（瀏覽器直接呼叫辨識引擎） |
-| `api/recognize-handwriting.ts` | 備援用的辨識轉送 API（瀏覽器直連失敗時使用） |
-| `api/_lib/inputTools.ts` | 轉送 API 的共用邏輯 |
-| `api/_lib/auth.ts` | 登入驗證與流量限制 |
-| `api/guest-pass.ts`、`api/_lib/guestPass.ts` | 免登入期間發給訪客的通行證 |
-| `src/learn/identify.ts` | 影像辨識：在瀏覽器裡執行模型、找目標（照片不上傳） |
-| `src/lib/identifyScore.ts` | 影像辨識的排名、門檻與判斷依據規則 |
-| `public/models/identify/` | 辨識模型、參考照片向量、各類測試成績（`meta.json`）與照片授權清單（`credits.csv`） |
-| `tests/` | 批改與影像辨識規則的測試 |
-| `server.ts` | 本機開發用伺服器 |
-| `firestore.rules` | Firestore 安全規則（需在 Firebase 主控台或 CLI 部署才會生效） |
+| 跑考照片題 | 5,821 題 |
+| 蟲種筆記 | 76 頁，分成 11 章 |
+| 手繪蟲種插圖 | 84 種 |
+| 筆試題 | 426 題（國考題 230、預測題 196），附詳解 |
+| 速記卡 | 142 張 |
+
+### 模擬跑考
+
+作答方式有紙筆、打字、螢幕手寫三種。除了標準模擬考，也可以只考某一類、自己選題數，或只考錯題。考完可以看各類別得分率、逐題對答和歷次成績。
+
+### 學習區
+
+一種蟲一頁，依序是概述、形態、生活史、臨床、診斷、易混淆和考點。形態圖和生活史都是手繪，下面接著看真的照片。
+
+![鞭蟲的筆記頁，右邊是手繪插圖，下面是重點整理](docs/images/species.webp)
+
+### 比較工具
+
+寄生蟲最難的是分辨長得像的。這裡可以把蟲卵放在同一個比例尺上比大小、把兩種蟲並排對照，或照流程一步一步鑑別瘧原蟲。
+
+![蟲卵大小尺，用同一個比例列出各種蟲卵的大小範圍](docs/images/compare.webp)
+
+### 影像辨識
+
+上傳照片或用相機拍，網站會列出最像的蟲種和相似度，並說明看到哪些特徵、主要看哪個位置、圖庫裡哪張照片最像。看到的只是紅血球或雜質時，會說不像寄生蟲。
+
+辨識範圍是 84 種寄生蟲與病媒。用 4,618 張測試照片評估的結果：
+
+| | 結果 |
+|---|---|
+| 第一名就答對 | 76.0% |
+| 前三名內有正確答案 | 87.0% |
+| 模型表示有把握時（約 55% 的照片）的正確率 | 95.4% |
+
+染色的原蟲目前較容易認錯，換了拍攝條件，成績也可能不同。**結果只供學習參考，不能當檢驗報告。**
+
+### 其他工具
+
+- **AI 助教**：根據網站筆記回答問題，並附上出處。每天可以問 20 題。
+- **全站搜尋**：在學習區按 `/`，用蟲名、學名或症狀找，直接跳到那一段。
+- **手繪實驗室**：首頁的顯微鏡可以湊近看照片、換物鏡、調焦，桌上的 32 樣東西也能點。
+- **動畫導覽**：游標在真的頁面上示範操作，第一次來可以從這裡開始。
+
+![84 種蟲的手繪插圖，每張下面寫出辨識特徵](docs/images/portraits.webp)
+
+## 怎麼開始
+
+1. 打開 [parasitology-test.vercel.app](https://parasitology-test.vercel.app/)，電腦和手機都能用。
+2. 按「開始測驗」，選「打字作答」和「標準模擬考」。
+3. 交卷後看解析，記得按「儲存紀錄」，答錯的題目才會進錯題本。
+
+## 資料與隱私
+
+- 不登入時，作答紀錄、錯題、收藏和筆記只存在你的瀏覽器，清除瀏覽資料就會消失。
+- 影像辨識的照片不會離開你的裝置。
+- 螢幕手寫的筆跡會送到 Google 辨識，AI 助教的問題會送到 AI 服務產生回答。
+
+## 照片來源
+
+照片來自衛生福利部疾病管制署、CDC DPDx、iNaturalist、Chula-ParasiteEgg-11、Wikimedia Commons 等，每張都標示出處，完整清單在網站的「參考資料與圖片來源」。照片的權利屬於各自的作者與機構，題庫照片檔不放在這個 repo。
+
+## 技術
+
+React、Vite、Tailwind CSS，資料庫與登入用 Firebase，網站與照片儲存放在 Vercel，影像辨識用 ONNX Runtime Web 在瀏覽器執行。
+
+部署、本機執行和測試的方法見[部署與開發](docs/DEVELOPMENT.md)。
