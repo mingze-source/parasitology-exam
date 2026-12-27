@@ -1,0 +1,5199 @@
+{
+ "version": "f206b1ea75",
+ "input": 256,
+ "temperature": 0.9,
+ "sure": 0.82,
+ "likely": 0.5,
+ "unsure": 0.25,
+ "finder": 0.12,
+ "minCosine": 0.634,
+ "fewPhotos": 100,
+ "overall": {
+  "top1": 0.7599,
+  "top3": 0.8701,
+  "tested": 4618,
+  "sureAccuracy": 0.9544,
+  "sureShare": 0.5536,
+  "likelyAccuracy": 0.6782,
+  "likelyShare": 0.188
+ },
+ "features": [
+  {
+   "name": "C形或S形",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "一側扁平（D形）",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "一對翅",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "一球多蟲",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "一端細長如鞭",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "一端較尖",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "三片唇",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "中央大空泡",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "偽足",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "內含孢子囊",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "全身多毛",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "全身纖毛",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "兩側各一生殖孔",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "兩對翅",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "兩端卵塞",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "兩端較尖",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "八核",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "八隻腳",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "六隻腳",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "凹凸蛋白膜",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "出現在眼睛",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "分枝狀偽足",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "分枝狀睪丸",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "刺狀偽足",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "動基體小",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "十六細胞以上",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "卵塞扁平",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "卵黏在毛髮或纖維上",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "厚殼",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "原頭節",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "口吸盤大",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "口器突出",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "口囊有齒或切板",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "口腔短",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "口腔長",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "吞噬白血球",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "吞噬紅血球",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "含六鉤幼蟲",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "含幼蟲",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "單核",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "囊內滿布緩殖子",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "四到八細胞",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "四核以內",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "圓形",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "多角或星形內壁",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "多顆卵包成一團",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "大側刺",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "大型動基體",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "大型卵",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "大而鮮豔的複眼",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "大肝醣泡",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "子宮有側枝",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "孢子中央有染色帶",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "小側突",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "尾端兩個分離核",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "尾端小突",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "尾端有切跡",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "尾端氣孔",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "尾端無核",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "左右側扁",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "帶狀活動體",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "後端殼增厚",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "從皮膚鑽出",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "扁平分節",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "扁平葉狀",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "抗酸染成紅色",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "抗酸深淺不一",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "放射狀條紋厚殼",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "新月形蟲體",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "有卵蓋",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "有吸盤",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "有極絲",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "有肩",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "有鞘",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "未發育",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "末端小突起",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "末端有爪",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "染色質粗細不均",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "染色質細而均勻",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "核仁大如墨漬",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "核仁大而偏心",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "核仁小而居中",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "核仁碎成數顆",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "核分散可數",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "核排到尾尖",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "核擁擠重疊",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "梨形",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "梨形成對蟲體",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "棒狀動基體",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "極小孢子",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "橢圓形",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "檸檬形",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "殼有條紋",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "殼薄透明",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "殼表小凹",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "波動膜",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "波動膜短",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "無卵蓋",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "無極絲",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "無翅",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "無鞘",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "無頭錐",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "玫瑰花狀子宮",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "生殖原基大",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "生殖原基小",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "瘧色素",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "白色帶狀不分節",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "短觸角",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "穿孔齒",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "端刺",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "節片寬大於長",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "粗壯後腳",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "紅白螺旋",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "紅血球不脹大",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "紅血球卵圓或鋸齒",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "紅血球有斑點",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "紅血球脹大",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "細小環狀體",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "細胞內無鞭毛體",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "線狀圓柱蟲體",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "翅寬而透明",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "翅有斑點",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "翅脈有鱗片",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "肌肉中捲曲幼蟲",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "肥厚卵圓蟲體",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "背腹扁平",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "腎形大核",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "腰鼓形",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "腳短而圓身",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "腸管不分枝",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "腸管多分枝",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "腹吸盤",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "腹吸盤大",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "菊花狀分裂體",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "蛆狀",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "螺旋狀子宮",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "蟹形",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "觸角細長多毛",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "軸柱突出",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "鈍圓偽足",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "錐形頭部",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "長口吻",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "長條雪茄形",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "阿米巴狀活動體",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "雌雄合抱",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "雙層壁",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "雙染色質點",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "雙核",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "鞭毛",
+   "ok": true,
+   "at": 0.6
+  },
+  {
+   "name": "頭球有棘",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "頭端環棘",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "頭節有吸溝",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "頭節有吸盤",
+   "ok": true,
+   "at": 0.9
+  },
+  {
+   "name": "頭翼",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "頭錐與肩部",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "頭間隙長",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "香蕉形配子體",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "馬爾他十字",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "駝背",
+   "ok": true,
+   "at": 0.8
+  },
+  {
+   "name": "體型極小",
+   "ok": true,
+   "at": 0.7
+  },
+  {
+   "name": "體表多毛",
+   "ok": true,
+   "at": 0.5
+  },
+  {
+   "name": "體表環列小棘",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "體表疣狀突起",
+   "ok": false,
+   "at": 0.5
+  },
+  {
+   "name": "黃棕色",
+   "ok": true,
+   "at": 0.5
+  }
+ ],
+ "stages": [
+  "蟲卵",
+  "囊體或卵囊",
+  "活動體",
+  "幼蟲或微絲蟲",
+  "成蟲",
+  "血液中的蟲體"
+ ],
+ "classes": [
+  {
+   "key": "〔非蟲〕一般照片",
+   "zh": "一般照片（不是檢體）",
+   "latin": "",
+   "species": null,
+   "group": "不是寄生蟲",
+   "kind": "other",
+   "specimens": [],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 144,
+   "tested": 36,
+   "top1": 26,
+   "top3": 31
+  },
+  {
+   "key": "〔非蟲〕中間宿主",
+   "zh": "中間宿主（螺、魚、蟹等）",
+   "latin": "",
+   "species": null,
+   "group": "不是寄生蟲",
+   "kind": "other",
+   "specimens": [],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 95,
+   "tested": 22,
+   "top1": 14,
+   "top3": 17
+  },
+  {
+   "key": "〔非蟲〕其他昆蟲或蜘蛛",
+   "zh": "其他昆蟲或蜘蛛",
+   "latin": "",
+   "species": null,
+   "group": "不是寄生蟲",
+   "kind": "other",
+   "specimens": [],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 1639,
+   "tested": 296,
+   "top1": 220,
+   "top3": 288
+  },
+  {
+   "key": "〔非蟲〕混淆物質",
+   "zh": "混淆物質（不是蟲）",
+   "latin": "",
+   "species": null,
+   "group": "不是寄生蟲",
+   "kind": "other",
+   "specimens": [],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 780,
+   "tested": 135,
+   "top1": 97,
+   "top3": 116
+  },
+  {
+   "key": "〔非蟲〕空白視野或雜質",
+   "zh": "空白視野或雜質",
+   "latin": "",
+   "species": null,
+   "group": "不是寄生蟲",
+   "kind": "other",
+   "specimens": [],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 3336,
+   "tested": 165,
+   "top1": 156,
+   "top3": 164
+  },
+  {
+   "key": "〔非蟲〕血球與血片構造",
+   "zh": "血球或血片構造（不是蟲）",
+   "latin": "",
+   "species": null,
+   "group": "不是寄生蟲",
+   "kind": "other",
+   "specimens": [],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 705,
+   "tested": 116,
+   "top1": 102,
+   "top3": 111
+  },
+  {
+   "key": "三日瘧原蟲",
+   "zh": "三日瘧原蟲",
+   "latin": "Plasmodium malariae",
+   "species": "p-malariae",
+   "group": "瘧原蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      6,
+      14
+     ]
+    ]
+   ],
+   "features": [
+    "帶狀活動體",
+    "菊花狀分裂體",
+    "瘧色素",
+    "紅血球不脹大"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "帶狀活動體",
+     "菊花狀分裂體",
+     "瘧色素",
+     "紅血球不脹大"
+    ]
+   ],
+   "photos": 368,
+   "tested": 69,
+   "top1": 56,
+   "top3": 63
+  },
+  {
+   "key": "人芽囊原蟲",
+   "zh": "人芽囊原蟲",
+   "latin": "Blastocystis hominis",
+   "species": "blastocystis",
+   "group": "阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "stool"
+   ],
+   "spans": [
+    [],
+    [
+     [
+      5,
+      40
+     ]
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "中央大空泡",
+    "圓形"
+   ],
+   "byStage": [
+    [],
+    [
+     "中央大空泡",
+     "圓形"
+    ],
+    [
+     "中央大空泡",
+     "圓形"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 356,
+   "tested": 78,
+   "top1": 57,
+   "top3": 68
+  },
+  {
+   "key": "利什曼原蟲",
+   "zh": "利什曼原蟲",
+   "latin": "Leishmania spp.",
+   "species": "leishmania",
+   "group": "錐蟲與利什曼原蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "細胞內無鞭毛體",
+    "棒狀動基體"
+   ],
+   "byStage": [
+    [],
+    [],
+    [
+     "細胞內無鞭毛體",
+     "棒狀動基體"
+    ],
+    [],
+    [],
+    [
+     "細胞內無鞭毛體",
+     "棒狀動基體"
+    ]
+   ],
+   "photos": 291,
+   "tested": 56,
+   "top1": 43,
+   "top3": 49
+  },
+  {
+   "key": "包生絛蟲",
+   "zh": "包生絛蟲",
+   "latin": "Echinococcus granulosus",
+   "species": "echinococcus",
+   "group": "絛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "原頭節",
+    "頭節有吸盤",
+    "扁平分節"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "原頭節",
+     "頭節有吸盤"
+    ],
+    [
+     "扁平分節"
+    ],
+    []
+   ],
+   "photos": 314,
+   "tested": 66,
+   "top1": 55,
+   "top3": 62
+  },
+  {
+   "key": "卡耶塔環孢子蟲",
+   "zh": "卡耶塔環孢子蟲",
+   "latin": "Cyclospora cayetanensis",
+   "species": "cyclospora",
+   "group": "球蟲與微孢子蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool"
+   ],
+   "spans": [
+    [
+     [
+      8,
+      10
+     ]
+    ],
+    [
+     [
+      7.5,
+      10
+     ]
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "圓形",
+    "抗酸深淺不一"
+   ],
+   "byStage": [
+    [],
+    [
+     "圓形",
+     "抗酸深淺不一"
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 130,
+   "tested": 12,
+   "top1": 4,
+   "top3": 9
+  },
+  {
+   "key": "卵圓瘧原蟲",
+   "zh": "卵圓瘧原蟲",
+   "latin": "Plasmodium ovale",
+   "species": "p-ovale",
+   "group": "瘧原蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      6,
+      14
+     ]
+    ]
+   ],
+   "features": [
+    "紅血球脹大",
+    "紅血球有斑點",
+    "紅血球卵圓或鋸齒",
+    "瘧色素"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "紅血球脹大",
+     "紅血球有斑點",
+     "紅血球卵圓或鋸齒",
+     "瘧色素"
+    ]
+   ],
+   "photos": 311,
+   "tested": 61,
+   "top1": 46,
+   "top3": 56
+  },
+  {
+   "key": "哈氏阿米巴",
+   "zh": "哈氏阿米巴",
+   "latin": "Entamoeba hartmanni",
+   "species": "e-hartmanni",
+   "group": "阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "stool"
+   ],
+   "spans": [
+    [
+     [
+      5,
+      10
+     ]
+    ],
+    [
+     [
+      5,
+      10
+     ]
+    ],
+    [
+     [
+      5,
+      15
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "四核以內",
+    "核仁小而居中",
+    "圓形",
+    "染色質細而均勻",
+    "偽足"
+   ],
+   "byStage": [
+    [],
+    [
+     "四核以內",
+     "核仁小而居中",
+     "圓形",
+     "染色質細而均勻"
+    ],
+    [
+     "偽足",
+     "核仁小而居中",
+     "染色質細而均勻"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 209,
+   "tested": 30,
+   "top1": 28,
+   "top3": 29
+  },
+  {
+   "key": "唇形鞭毛蟲",
+   "zh": "唇形鞭毛蟲",
+   "latin": "Chilomastix mesnili",
+   "species": "chilomastix",
+   "group": "腸道與泌尿生殖道鞭毛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool"
+   ],
+   "spans": [
+    [],
+    [
+     [
+      6,
+      10
+     ]
+    ],
+    [
+     [
+      6,
+      24
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "檸檬形",
+    "單核",
+    "梨形",
+    "鞭毛"
+   ],
+   "byStage": [
+    [],
+    [
+     "檸檬形",
+     "單核"
+    ],
+    [
+     "梨形",
+     "單核",
+     "鞭毛"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 278,
+   "tested": 56,
+   "top1": 51,
+   "top3": 52
+  },
+  {
+   "key": "嗜碘阿米巴",
+   "zh": "嗜碘阿米巴",
+   "latin": "Iodamoeba bütschlii",
+   "species": "iodamoeba",
+   "group": "阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "stool"
+   ],
+   "spans": [
+    [
+     [
+      5,
+      20
+     ]
+    ],
+    [
+     [
+      5,
+      20
+     ]
+    ],
+    [
+     [
+      8,
+      20
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "單核",
+    "大肝醣泡",
+    "核仁大如墨漬",
+    "偽足"
+   ],
+   "byStage": [
+    [],
+    [
+     "單核",
+     "大肝醣泡",
+     "核仁大如墨漬"
+    ],
+    [
+     "偽足",
+     "核仁大如墨漬"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 152,
+   "tested": 27,
+   "top1": 16,
+   "top3": 21
+  },
+  {
+   "key": "埃及血吸蟲",
+   "zh": "埃及血吸蟲",
+   "latin": "Schistosoma haematobium",
+   "species": "schistosoma",
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "genital",
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      112,
+      170
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "無卵蓋",
+    "端刺",
+    "含幼蟲",
+    "有吸盤",
+    "雌雄合抱"
+   ],
+   "byStage": [
+    [
+     "無卵蓋",
+     "端刺",
+     "含幼蟲"
+    ],
+    [],
+    [],
+    [],
+    [
+     "有吸盤",
+     "雌雄合抱"
+    ],
+    []
+   ],
+   "photos": 184,
+   "tested": 40,
+   "top1": 27,
+   "top3": 29
+  },
+  {
+   "key": "大腸纖毛蟲",
+   "zh": "大腸纖毛蟲",
+   "latin": "Balantidium coli",
+   "species": "balantidium",
+   "group": "纖毛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue"
+   ],
+   "spans": [
+    [
+     [
+      40,
+      70
+     ]
+    ],
+    [
+     [
+      50,
+      70
+     ]
+    ],
+    [
+     [
+      40,
+      200
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "腎形大核",
+    "圓形",
+    "全身纖毛"
+   ],
+   "byStage": [
+    [],
+    [
+     "腎形大核",
+     "圓形"
+    ],
+    [
+     "全身纖毛",
+     "腎形大核"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 115,
+   "tested": 30,
+   "top1": 23,
+   "top3": 27
+  },
+  {
+   "key": "大腸阿米巴",
+   "zh": "大腸阿米巴",
+   "latin": "Entamoeba coli",
+   "species": "e-coli",
+   "group": "阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "stool"
+   ],
+   "spans": [
+    [
+     [
+      10,
+      35
+     ]
+    ],
+    [
+     [
+      10,
+      35
+     ]
+    ],
+    [
+     [
+      15,
+      50
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "八核",
+    "核仁大而偏心",
+    "圓形",
+    "染色質粗細不均",
+    "偽足",
+    "鈍圓偽足"
+   ],
+   "byStage": [
+    [],
+    [
+     "八核",
+     "核仁大而偏心",
+     "圓形",
+     "染色質粗細不均"
+    ],
+    [
+     "偽足",
+     "核仁大而偏心",
+     "染色質粗細不均",
+     "鈍圓偽足"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 301,
+   "tested": 52,
+   "top1": 47,
+   "top3": 50
+  },
+  {
+   "key": "巴氏阿米巴",
+   "zh": "巴氏阿米巴",
+   "latin": "Balamuthia mandrillaris",
+   "species": "balamuthia",
+   "group": "自由生活阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [
+     [
+      10,
+      30
+     ]
+    ],
+    [
+     [
+      15,
+      60
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "雙層壁",
+    "偽足",
+    "核仁大如墨漬",
+    "分枝狀偽足"
+   ],
+   "byStage": [
+    [],
+    [
+     "雙層壁"
+    ],
+    [
+     "偽足",
+     "核仁大如墨漬",
+     "分枝狀偽足"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 38,
+   "tested": 12,
+   "top1": 3,
+   "top3": 7
+  },
+  {
+   "key": "巴貝氏蟲",
+   "zh": "巴貝氏蟲",
+   "latin": "Babesia spp.",
+   "species": "babesia",
+   "group": "血液原蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "細小環狀體",
+    "馬爾他十字",
+    "一球多蟲",
+    "梨形成對蟲體",
+    "紅血球不脹大"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "細小環狀體",
+     "馬爾他十字",
+     "一球多蟲",
+     "梨形成對蟲體",
+     "紅血球不脹大"
+    ]
+   ],
+   "photos": 318,
+   "tested": 67,
+   "top1": 57,
+   "top3": 64
+  },
+  {
+   "key": "布氏薑片蟲",
+   "zh": "薑片蟲",
+   "latin": "Fasciolopsis buski",
+   "species": "fasciolopsis",
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      130,
+      140
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有卵蓋",
+    "未發育",
+    "大型卵",
+    "扁平葉狀",
+    "有吸盤",
+    "無頭錐",
+    "腸管不分枝",
+    "腹吸盤大"
+   ],
+   "byStage": [
+    [
+     "有卵蓋",
+     "未發育",
+     "大型卵"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平葉狀",
+     "有吸盤",
+     "無頭錐",
+     "腸管不分枝",
+     "腹吸盤大"
+    ],
+    []
+   ],
+   "photos": 221,
+   "tested": 72,
+   "top1": 50,
+   "top3": 58
+  },
+  {
+   "key": "帶絛蟲",
+   "zh": "帶絛蟲",
+   "latin": "Taenia spp.",
+   "species": "taenia",
+   "group": "絛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      30,
+      35
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "放射狀條紋厚殼",
+    "含六鉤幼蟲",
+    "圓形",
+    "黃棕色",
+    "扁平分節",
+    "頭節有吸盤",
+    "子宮有側枝"
+   ],
+   "byStage": [
+    [
+     "放射狀條紋厚殼",
+     "含六鉤幼蟲",
+     "圓形",
+     "黃棕色"
+    ],
+    [],
+    [],
+    [
+     "頭節有吸盤"
+    ],
+    [
+     "扁平分節",
+     "頭節有吸盤",
+     "子宮有側枝"
+    ],
+    []
+   ],
+   "photos": 455,
+   "tested": 97,
+   "top1": 62,
+   "top3": 77
+  },
+  {
+   "key": "廣東住血線蟲",
+   "zh": "廣東住血線蟲",
+   "latin": "Angiostrongylus cantonensis",
+   "species": "angiostrongylus",
+   "group": "組織線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "線狀圓柱蟲體",
+    "紅白螺旋"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體"
+    ],
+    [
+     "線狀圓柱蟲體",
+     "紅白螺旋"
+    ],
+    []
+   ],
+   "photos": 119,
+   "tested": 26,
+   "top1": 6,
+   "top3": 16
+  },
+  {
+   "key": "廣節裂頭絛蟲",
+   "zh": "廣節裂頭絛蟲",
+   "latin": "Diphyllobothrium latum",
+   "species": "diphyllobothrium",
+   "group": "絛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      58,
+      75
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有卵蓋",
+    "未發育",
+    "末端小突起",
+    "扁平分節",
+    "頭節有吸溝",
+    "節片寬大於長",
+    "玫瑰花狀子宮"
+   ],
+   "byStage": [
+    [
+     "有卵蓋",
+     "未發育",
+     "末端小突起"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平分節",
+     "頭節有吸溝",
+     "節片寬大於長",
+     "玫瑰花狀子宮"
+    ],
+    []
+   ],
+   "photos": 338,
+   "tested": 78,
+   "top1": 58,
+   "top3": 61
+  },
+  {
+   "key": "弓蟲",
+   "zh": "弓蟲",
+   "latin": "Toxoplasma gondii",
+   "species": "toxoplasma",
+   "group": "球蟲與微孢子蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "blood"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "新月形蟲體",
+    "圓形",
+    "囊內滿布緩殖子"
+   ],
+   "byStage": [
+    [],
+    [
+     "圓形",
+     "囊內滿布緩殖子"
+    ],
+    [
+     "新月形蟲體"
+    ],
+    [],
+    [],
+    [
+     "新月形蟲體"
+    ]
+   ],
+   "photos": 217,
+   "tested": 43,
+   "top1": 29,
+   "top3": 36
+  },
+  {
+   "key": "微孢子蟲",
+   "zh": "微孢子蟲",
+   "latin": "Microsporidia",
+   "species": "microsporidia",
+   "group": "球蟲與微孢子蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [
+     [
+      0.8,
+      4
+     ]
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "極小孢子",
+    "橢圓形",
+    "孢子中央有染色帶"
+   ],
+   "byStage": [
+    [],
+    [
+     "極小孢子",
+     "橢圓形",
+     "孢子中央有染色帶"
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 83,
+   "tested": 17,
+   "top1": 3,
+   "top3": 8
+  },
+  {
+   "key": "微小阿米巴",
+   "zh": "微小阿米巴",
+   "latin": "Endolimax nana",
+   "species": "endolimax-nana",
+   "group": "阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "stool"
+   ],
+   "spans": [
+    [
+     [
+      5,
+      10
+     ]
+    ],
+    [
+     [
+      5,
+      10
+     ]
+    ],
+    [
+     [
+      6,
+      12
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "四核以內",
+    "核仁大如墨漬",
+    "偽足"
+   ],
+   "byStage": [
+    [],
+    [
+     "四核以內",
+     "核仁大如墨漬"
+    ],
+    [
+     "偽足",
+     "核仁大如墨漬"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 368,
+   "tested": 68,
+   "top1": 49,
+   "top3": 60
+  },
+  {
+   "key": "恙蟎",
+   "zh": "恙蟎",
+   "latin": "Trombiculidae",
+   "species": "mite",
+   "group": "蜱與蟎",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "無翅",
+    "體表多毛",
+    "六隻腳"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "無翅",
+     "體表多毛"
+    ],
+    [
+     "無翅",
+     "體表多毛"
+    ],
+    []
+   ],
+   "photos": 101,
+   "tested": 27,
+   "top1": 19,
+   "top3": 24
+  },
+  {
+   "key": "惡性瘧原蟲",
+   "zh": "惡性瘧原蟲",
+   "latin": "Plasmodium falciparum",
+   "species": "p-falciparum",
+   "group": "瘧原蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      6,
+      14
+     ]
+    ]
+   ],
+   "features": [
+    "細小環狀體",
+    "一球多蟲",
+    "雙染色質點",
+    "香蕉形配子體",
+    "瘧色素",
+    "紅血球不脹大"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "細小環狀體",
+     "一球多蟲",
+     "雙染色質點",
+     "香蕉形配子體",
+     "瘧色素",
+     "紅血球不脹大"
+    ]
+   ],
+   "photos": 420,
+   "tested": 92,
+   "top1": 63,
+   "top3": 76
+  },
+  {
+   "key": "旋毛蟲",
+   "zh": "旋毛蟲",
+   "latin": "Trichinella spiralis",
+   "species": "trichinella",
+   "group": "組織線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "肌肉中捲曲幼蟲",
+    "線狀圓柱蟲體"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "肌肉中捲曲幼蟲"
+    ],
+    [
+     "線狀圓柱蟲體"
+    ],
+    []
+   ],
+   "photos": 190,
+   "tested": 36,
+   "top1": 25,
+   "top3": 27
+  },
+  {
+   "key": "日本血吸蟲",
+   "zh": "日本血吸蟲",
+   "latin": "Schistosoma japonicum",
+   "species": "schistosoma",
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      70,
+      100
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "無卵蓋",
+    "小側突",
+    "含幼蟲",
+    "有吸盤",
+    "雌雄合抱"
+   ],
+   "byStage": [
+    [
+     "無卵蓋",
+     "小側突",
+     "含幼蟲"
+    ],
+    [],
+    [],
+    [],
+    [
+     "有吸盤",
+     "雌雄合抱"
+    ],
+    []
+   ],
+   "photos": 133,
+   "tested": 14,
+   "top1": 3,
+   "top3": 5
+  },
+  {
+   "key": "曼森絲蟲",
+   "zh": "曼森絲蟲",
+   "latin": "Mansonella spp.",
+   "species": "mansonella",
+   "group": "絲蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood",
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "無鞘"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "無鞘"
+    ],
+    [],
+    []
+   ],
+   "photos": 52,
+   "tested": 5,
+   "top1": 2,
+   "top3": 4
+  },
+  {
+   "key": "曼氏血吸蟲",
+   "zh": "曼森血吸蟲",
+   "latin": "Schistosoma mansoni",
+   "species": "schistosoma",
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      114,
+      180
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "無卵蓋",
+    "大側刺",
+    "含幼蟲",
+    "有吸盤",
+    "雌雄合抱"
+   ],
+   "byStage": [
+    [
+     "無卵蓋",
+     "大側刺",
+     "含幼蟲"
+    ],
+    [],
+    [],
+    [],
+    [
+     "有吸盤",
+     "雌雄合抱"
+    ],
+    []
+   ],
+   "photos": 288,
+   "tested": 36,
+   "top1": 28,
+   "top3": 32
+  },
+  {
+   "key": "曼氏裂頭絛蟲",
+   "zh": "曼氏裂頭絛蟲",
+   "latin": "Spirometra mansonoides",
+   "species": "spirometra",
+   "group": "絛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有卵蓋",
+    "兩端較尖",
+    "白色帶狀不分節",
+    "扁平分節",
+    "螺旋狀子宮"
+   ],
+   "byStage": [
+    [
+     "有卵蓋",
+     "兩端較尖"
+    ],
+    [],
+    [],
+    [
+     "白色帶狀不分節"
+    ],
+    [
+     "扁平分節",
+     "螺旋狀子宮"
+    ],
+    []
+   ],
+   "photos": 103,
+   "tested": 10,
+   "top1": 5,
+   "top3": 6
+  },
+  {
+   "key": "東方毛線蟲",
+   "zh": "東方毛線蟲",
+   "latin": "Trichostrongylus orientalis",
+   "species": "trichostrongylus",
+   "group": "腸道線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      75,
+      95
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "殼薄透明",
+    "十六細胞以上",
+    "一端較尖",
+    "線狀圓柱蟲體"
+   ],
+   "byStage": [
+    [
+     "殼薄透明",
+     "十六細胞以上",
+     "一端較尖"
+    ],
+    [],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體"
+    ],
+    []
+   ],
+   "photos": 93,
+   "tested": 12,
+   "top1": 8,
+   "top3": 8
+  },
+  {
+   "key": "枯西氏錐蟲",
+   "zh": "枯西氏錐蟲",
+   "latin": "Trypanosoma cruzi",
+   "species": "t-cruzi",
+   "group": "錐蟲與利什曼原蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood",
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      12,
+      30
+     ]
+    ]
+   ],
+   "features": [
+    "鞭毛",
+    "波動膜",
+    "C形或S形",
+    "大型動基體",
+    "細胞內無鞭毛體",
+    "棒狀動基體"
+   ],
+   "byStage": [
+    [],
+    [],
+    [
+     "細胞內無鞭毛體",
+     "棒狀動基體"
+    ],
+    [],
+    [],
+    [
+     "鞭毛",
+     "波動膜",
+     "C形或S形",
+     "大型動基體"
+    ]
+   ],
+   "photos": 105,
+   "tested": 36,
+   "top1": 9,
+   "top3": 14
+  },
+  {
+   "key": "梨形鞭毛蟲",
+   "zh": "梨形鞭毛蟲",
+   "latin": "Giardia lamblia",
+   "species": "giardia",
+   "group": "腸道與泌尿生殖道鞭毛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool"
+   ],
+   "spans": [
+    [
+     [
+      11,
+      14
+     ]
+    ],
+    [
+     [
+      8,
+      19
+     ]
+    ],
+    [
+     [
+      10,
+      20
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "四核以內",
+    "橢圓形",
+    "梨形",
+    "雙核",
+    "鞭毛",
+    "腹吸盤"
+   ],
+   "byStage": [
+    [],
+    [
+     "四核以內",
+     "橢圓形"
+    ],
+    [
+     "梨形",
+     "雙核",
+     "鞭毛",
+     "腹吸盤"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 485,
+   "tested": 90,
+   "top1": 69,
+   "top3": 83
+  },
+  {
+   "key": "棘口吸蟲",
+   "zh": "棘口吸蟲",
+   "latin": "Echinostoma spp.",
+   "species": "echinostoma",
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      83,
+      116
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有卵蓋",
+    "未發育",
+    "大型卵",
+    "扁平葉狀",
+    "有吸盤",
+    "頭端環棘"
+   ],
+   "byStage": [
+    [
+     "有卵蓋",
+     "未發育",
+     "大型卵"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平葉狀",
+     "有吸盤",
+     "頭端環棘"
+    ],
+    []
+   ],
+   "photos": 172,
+   "tested": 42,
+   "top1": 26,
+   "top3": 30
+  },
+  {
+   "key": "棘阿米巴",
+   "zh": "棘阿米巴",
+   "latin": "Acanthamoeba spp.",
+   "species": "acanthamoeba",
+   "group": "自由生活阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [
+     [
+      10,
+      25
+     ]
+    ],
+    [
+     [
+      15,
+      45
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "雙層壁",
+    "多角或星形內壁",
+    "刺狀偽足",
+    "核仁大如墨漬"
+   ],
+   "byStage": [
+    [],
+    [
+     "雙層壁",
+     "多角或星形內壁"
+    ],
+    [
+     "刺狀偽足",
+     "核仁大如墨漬"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 214,
+   "tested": 55,
+   "top1": 22,
+   "top3": 32
+  },
+  {
+   "key": "棘顎口線蟲",
+   "zh": "棘顎口線蟲",
+   "latin": "Gnathostoma spinigerum",
+   "species": "gnathostoma",
+   "group": "組織線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "頭球有棘",
+    "體表環列小棘"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "頭球有棘",
+     "體表環列小棘"
+    ],
+    [
+     "頭球有棘",
+     "體表環列小棘"
+    ],
+    []
+   ],
+   "photos": 91,
+   "tested": 18,
+   "top1": 5,
+   "top3": 9
+  },
+  {
+   "key": "海獸胃線蟲類",
+   "zh": "安尼線蟲（海獸胃線蟲）",
+   "latin": "Anisakis spp.",
+   "species": "anisakis",
+   "group": "組織線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "線狀圓柱蟲體",
+    "三片唇",
+    "穿孔齒",
+    "尾端小突"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體",
+     "三片唇",
+     "穿孔齒",
+     "尾端小突"
+    ],
+    [
+     "線狀圓柱蟲體"
+    ],
+    []
+   ],
+   "photos": 195,
+   "tested": 30,
+   "top1": 16,
+   "top3": 21
+  },
+  {
+   "key": "牛羊肝吸蟲",
+   "zh": "肝蛭",
+   "latin": "Fasciola hepatica",
+   "species": "fasciola",
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      130,
+      150
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有卵蓋",
+    "未發育",
+    "大型卵",
+    "扁平葉狀",
+    "有吸盤",
+    "頭錐與肩部",
+    "腸管多分枝"
+   ],
+   "byStage": [
+    [
+     "有卵蓋",
+     "未發育",
+     "大型卵"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平葉狀",
+     "有吸盤",
+     "頭錐與肩部",
+     "腸管多分枝"
+    ],
+    []
+   ],
+   "photos": 338,
+   "tested": 71,
+   "top1": 53,
+   "top3": 65
+  },
+  {
+   "key": "犬心絲蟲",
+   "zh": "犬心絲蟲",
+   "latin": "Dirofilaria immitis",
+   "species": "dirofilaria",
+   "group": "絲蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "blood",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "無鞘",
+    "尾端無核",
+    "線狀圓柱蟲體"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "無鞘",
+     "尾端無核"
+    ],
+    [
+     "線狀圓柱蟲體"
+    ],
+    []
+   ],
+   "photos": 154,
+   "tested": 21,
+   "top1": 10,
+   "top3": 11
+  },
+  {
+   "key": "犬蛔蟲",
+   "zh": "犬蛔蟲",
+   "latin": "Toxocara canis",
+   "species": "toxocara",
+   "group": "組織線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      75,
+      90
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "殼表小凹",
+    "厚殼",
+    "黃棕色",
+    "線狀圓柱蟲體",
+    "頭翼",
+    "三片唇"
+   ],
+   "byStage": [
+    [
+     "殼表小凹",
+     "厚殼",
+     "黃棕色"
+    ],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體"
+    ],
+    [
+     "線狀圓柱蟲體",
+     "頭翼",
+     "三片唇"
+    ],
+    []
+   ],
+   "photos": 150,
+   "tested": 30,
+   "top1": 13,
+   "top3": 19
+  },
+  {
+   "key": "犬複殖器絛蟲",
+   "zh": "犬複殖器絛蟲",
+   "latin": "Dipylidium caninum",
+   "species": "dipylidium",
+   "group": "絛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "多顆卵包成一團",
+    "含六鉤幼蟲",
+    "扁平分節",
+    "頭節有吸盤",
+    "兩側各一生殖孔"
+   ],
+   "byStage": [
+    [
+     "多顆卵包成一團",
+     "含六鉤幼蟲"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平分節",
+     "頭節有吸盤",
+     "兩側各一生殖孔"
+    ],
+    []
+   ],
+   "photos": 320,
+   "tested": 67,
+   "top1": 57,
+   "top3": 62
+  },
+  {
+   "key": "獵蝽",
+   "zh": "獵蝽（錐鼻蟲）",
+   "latin": "Triatominae",
+   "species": "reduviid",
+   "group": "蚤、蝨與蝽",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "錐形頭部",
+    "兩對翅"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "錐形頭部",
+     "兩對翅"
+    ],
+    []
+   ],
+   "photos": 414,
+   "tested": 55,
+   "top1": 45,
+   "top3": 53
+  },
+  {
+   "key": "班氏絲蟲",
+   "zh": "班氏絲蟲",
+   "latin": "Wuchereria bancrofti",
+   "species": "wuchereria",
+   "group": "絲蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood",
+    "tissue"
+   ],
+   "spans": [
+    [
+     [
+      244,
+      296
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有鞘",
+    "尾端無核",
+    "核分散可數"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "有鞘",
+     "尾端無核",
+     "核分散可數"
+    ],
+    [],
+    []
+   ],
+   "photos": 105,
+   "tested": 37,
+   "top1": 32,
+   "top3": 34
+  },
+  {
+   "key": "甘比亞錐蟲",
+   "zh": "非洲錐蟲",
+   "latin": "Trypanosoma brucei",
+   "species": "t-brucei",
+   "group": "錐蟲與利什曼原蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood",
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      14,
+      33
+     ]
+    ]
+   ],
+   "features": [
+    "鞭毛",
+    "波動膜",
+    "動基體小"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "鞭毛",
+     "波動膜",
+     "動基體小"
+    ]
+   ],
+   "photos": 184,
+   "tested": 35,
+   "top1": 23,
+   "top3": 29
+  },
+  {
+   "key": "異形科吸蟲",
+   "zh": "異形科吸蟲",
+   "latin": "Heterophyes / Metagonimus",
+   "species": "heterophyids",
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      26,
+      30
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有卵蓋",
+    "有肩",
+    "含幼蟲",
+    "扁平葉狀",
+    "有吸盤",
+    "體型極小"
+   ],
+   "byStage": [
+    [
+     "有卵蓋",
+     "有肩",
+     "含幼蟲"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平葉狀",
+     "有吸盤",
+     "體型極小"
+    ],
+    []
+   ],
+   "photos": 109,
+   "tested": 24,
+   "top1": 12,
+   "top3": 15
+  },
+  {
+   "key": "疥蟎",
+   "zh": "疥蟎",
+   "latin": "Sarcoptes scabiei",
+   "species": "mite",
+   "group": "蜱與蟎",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod",
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "八隻腳",
+    "無翅",
+    "腳短而圓身"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "八隻腳",
+     "無翅",
+     "腳短而圓身"
+    ],
+    []
+   ],
+   "photos": 192,
+   "tested": 32,
+   "top1": 22,
+   "top3": 27
+  },
+  {
+   "key": "痢疾阿米巴",
+   "zh": "痢疾阿米巴",
+   "latin": "Entamoeba histolytica / dispar",
+   "species": "e-histolytica",
+   "group": "阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue"
+   ],
+   "spans": [
+    [
+     [
+      10,
+      20
+     ]
+    ],
+    [
+     [
+      10,
+      20
+     ]
+    ],
+    [
+     [
+      10,
+      60
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "四核以內",
+    "核仁小而居中",
+    "圓形",
+    "染色質細而均勻",
+    "偽足",
+    "吞噬紅血球"
+   ],
+   "byStage": [
+    [],
+    [
+     "四核以內",
+     "核仁小而居中",
+     "圓形",
+     "染色質細而均勻"
+    ],
+    [
+     "偽足",
+     "核仁小而居中",
+     "吞噬紅血球",
+     "染色質細而均勻"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 194,
+   "tested": 57,
+   "top1": 35,
+   "top3": 52
+  },
+  {
+   "key": "白蛉",
+   "zh": "白蛉",
+   "latin": "Phlebotominae",
+   "species": "phlebotomus",
+   "group": "雙翅目昆蟲",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "一對翅",
+    "全身多毛",
+    "體型極小"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "一對翅",
+     "全身多毛",
+     "體型極小"
+    ],
+    []
+   ],
+   "photos": 302,
+   "tested": 67,
+   "top1": 59,
+   "top3": 63
+  },
+  {
+   "key": "短小包膜絛蟲",
+   "zh": "短小包膜絛蟲",
+   "latin": "Hymenolepis nana",
+   "species": "h-nana",
+   "group": "絛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      30,
+      47
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "含六鉤幼蟲",
+    "有極絲",
+    "扁平分節",
+    "頭節有吸盤",
+    "節片寬大於長"
+   ],
+   "byStage": [
+    [
+     "含六鉤幼蟲",
+     "有極絲"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平分節",
+     "頭節有吸盤",
+     "節片寬大於長"
+    ],
+    []
+   ],
+   "photos": 227,
+   "tested": 55,
+   "top1": 45,
+   "top3": 46
+  },
+  {
+   "key": "福氏內格里阿米巴",
+   "zh": "福氏內格里阿米巴",
+   "latin": "Naegleria fowleri",
+   "species": "naegleria",
+   "group": "自由生活阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [
+     [
+      7,
+      15
+     ]
+    ],
+    [
+     [
+      10,
+      35
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "偽足",
+    "核仁大如墨漬",
+    "鈍圓偽足",
+    "雙層壁"
+   ],
+   "byStage": [
+    [],
+    [
+     "雙層壁"
+    ],
+    [
+     "偽足",
+     "核仁大如墨漬",
+     "鈍圓偽足"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 108,
+   "tested": 8,
+   "top1": 3,
+   "top3": 6
+  },
+  {
+   "key": "糞小桿線蟲",
+   "zh": "糞小桿線蟲",
+   "latin": "Strongyloides stercoralis",
+   "species": "strongyloides",
+   "group": "腸道線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "殼薄透明",
+    "含幼蟲",
+    "口腔短",
+    "生殖原基大",
+    "尾端有切跡",
+    "線狀圓柱蟲體"
+   ],
+   "byStage": [
+    [
+     "殼薄透明",
+     "含幼蟲"
+    ],
+    [],
+    [],
+    [
+     "口腔短",
+     "生殖原基大",
+     "尾端有切跡"
+    ],
+    [
+     "線狀圓柱蟲體"
+    ],
+    []
+   ],
+   "photos": 216,
+   "tested": 41,
+   "top1": 25,
+   "top3": 30
+  },
+  {
+   "key": "縮小包膜絛蟲",
+   "zh": "縮小包膜絛蟲",
+   "latin": "Hymenolepis diminuta",
+   "species": "h-diminuta",
+   "group": "絛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      70,
+      86
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "含六鉤幼蟲",
+    "無極絲",
+    "圓形",
+    "黃棕色",
+    "扁平分節",
+    "頭節有吸盤",
+    "節片寬大於長"
+   ],
+   "byStage": [
+    [
+     "含六鉤幼蟲",
+     "無極絲",
+     "圓形",
+     "黃棕色"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平分節",
+     "頭節有吸盤",
+     "節片寬大於長"
+    ],
+    []
+   ],
+   "photos": 229,
+   "tested": 48,
+   "top1": 45,
+   "top3": 47
+  },
+  {
+   "key": "羅阿羅阿絲蟲",
+   "zh": "羅阿絲蟲",
+   "latin": "Loa loa",
+   "species": "loa",
+   "group": "絲蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有鞘",
+    "核排到尾尖",
+    "線狀圓柱蟲體",
+    "體表疣狀突起",
+    "出現在眼睛"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "有鞘",
+     "核排到尾尖"
+    ],
+    [
+     "線狀圓柱蟲體",
+     "體表疣狀突起",
+     "出現在眼睛"
+    ],
+    []
+   ],
+   "photos": 77,
+   "tested": 9,
+   "top1": 1,
+   "top3": 4
+  },
+  {
+   "key": "美麗筒線蟲",
+   "zh": "美麗筒線蟲",
+   "latin": "Gongylonema pulchrum",
+   "species": null,
+   "group": "組織線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "線狀圓柱蟲體",
+    "體表疣狀突起",
+    "含幼蟲",
+    "厚殼"
+   ],
+   "byStage": [
+    [
+     "含幼蟲",
+     "厚殼"
+    ],
+    [],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體",
+     "體表疣狀突起"
+    ],
+    []
+   ],
+   "photos": 24,
+   "tested": 9,
+   "top1": 1,
+   "top3": 1
+  },
+  {
+   "key": "肉孢子蟲",
+   "zh": "肉孢子蟲",
+   "latin": "Sarcocystis spp.",
+   "species": "sarcocystis",
+   "group": "球蟲與微孢子蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [
+     [
+      9,
+      20
+     ]
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "內含孢子囊",
+    "橢圓形"
+   ],
+   "byStage": [
+    [],
+    [
+     "內含孢子囊",
+     "橢圓形"
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 165,
+   "tested": 26,
+   "top1": 15,
+   "top3": 19
+  },
+  {
+   "key": "肝吸蟲",
+   "zh": "肝吸蟲（中華、泰國）",
+   "latin": "Clonorchis sinensis / Opisthorchis viverrini",
+   "species": "clonorchis",
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      27,
+      35
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有卵蓋",
+    "有肩",
+    "末端小突起",
+    "含幼蟲",
+    "扁平葉狀",
+    "有吸盤",
+    "分枝狀睪丸",
+    "腸管不分枝"
+   ],
+   "byStage": [
+    [
+     "有卵蓋",
+     "有肩",
+     "末端小突起",
+     "含幼蟲"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平葉狀",
+     "有吸盤",
+     "分枝狀睪丸",
+     "腸管不分枝"
+    ],
+    []
+   ],
+   "photos": 322,
+   "tested": 79,
+   "top1": 62,
+   "top3": 71
+  },
+  {
+   "key": "肝毛線蟲",
+   "zh": "肝毛細線蟲",
+   "latin": "Capillaria hepatica",
+   "species": "c-hepatica",
+   "group": "組織線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "兩端卵塞",
+    "卵塞扁平",
+    "殼有條紋",
+    "線狀圓柱蟲體"
+   ],
+   "byStage": [
+    [
+     "兩端卵塞",
+     "卵塞扁平",
+     "殼有條紋"
+    ],
+    [],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體"
+    ],
+    []
+   ],
+   "photos": 104,
+   "tested": 7,
+   "top1": 2,
+   "top3": 2
+  },
+  {
+   "key": "胰臟吸蟲",
+   "zh": "胰臟吸蟲",
+   "latin": "Eurytrema pancreaticum",
+   "species": null,
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有卵蓋",
+    "含幼蟲",
+    "黃棕色",
+    "扁平葉狀",
+    "有吸盤",
+    "口吸盤大"
+   ],
+   "byStage": [
+    [
+     "有卵蓋",
+     "含幼蟲",
+     "黃棕色"
+    ],
+    [],
+    [],
+    [],
+    [
+     "扁平葉狀",
+     "有吸盤",
+     "口吸盤大"
+    ],
+    []
+   ],
+   "photos": 39,
+   "tested": 8,
+   "top1": 4,
+   "top3": 5
+  },
+  {
+   "key": "臭蟲",
+   "zh": "臭蟲",
+   "latin": "Cimex spp.",
+   "species": "reduviid",
+   "group": "蚤、蝨與蝽",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "無翅",
+    "背腹扁平",
+    "橢圓形"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "無翅",
+     "背腹扁平",
+     "橢圓形"
+    ],
+    []
+   ],
+   "photos": 345,
+   "tested": 83,
+   "top1": 73,
+   "top3": 78
+  },
+  {
+   "key": "菲律賓毛線蟲",
+   "zh": "菲律賓毛細線蟲",
+   "latin": "Capillaria philippinensis",
+   "species": "c-philippinensis",
+   "group": "腸道線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      36,
+      45
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "兩端卵塞",
+    "卵塞扁平",
+    "殼有條紋",
+    "線狀圓柱蟲體"
+   ],
+   "byStage": [
+    [
+     "兩端卵塞",
+     "卵塞扁平",
+     "殼有條紋"
+    ],
+    [],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體"
+    ],
+    []
+   ],
+   "photos": 191,
+   "tested": 44,
+   "top1": 41,
+   "top3": 41
+  },
+  {
+   "key": "虻",
+   "zh": "虻",
+   "latin": "Tabanidae",
+   "species": "tabanidae",
+   "group": "雙翅目昆蟲",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "一對翅",
+    "大而鮮豔的複眼",
+    "短觸角"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "一對翅",
+     "大而鮮豔的複眼",
+     "短觸角"
+    ],
+    []
+   ],
+   "photos": 689,
+   "tested": 120,
+   "top1": 109,
+   "top3": 114
+  },
+  {
+   "key": "蚊",
+   "zh": "蚊",
+   "latin": "Culicidae",
+   "species": "mosquito",
+   "group": "雙翅目昆蟲",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "一對翅",
+    "長口吻",
+    "翅脈有鱗片",
+    "觸角細長多毛"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "一對翅",
+     "長口吻",
+     "翅脈有鱗片",
+     "觸角細長多毛"
+    ],
+    []
+   ],
+   "photos": 786,
+   "tested": 137,
+   "top1": 126,
+   "top3": 133
+  },
+  {
+   "key": "蚋",
+   "zh": "蚋",
+   "latin": "Simuliidae",
+   "species": "simuliidae",
+   "group": "雙翅目昆蟲",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "一對翅",
+    "駝背",
+    "短觸角",
+    "翅寬而透明"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "一對翅",
+     "駝背",
+     "短觸角",
+     "翅寬而透明"
+    ],
+    []
+   ],
+   "photos": 1011,
+   "tested": 247,
+   "top1": 221,
+   "top3": 237
+  },
+  {
+   "key": "蚤",
+   "zh": "蚤",
+   "latin": "Siphonaptera",
+   "species": "flea",
+   "group": "蚤、蝨與蝽",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "無翅",
+    "左右側扁",
+    "粗壯後腳"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "無翅",
+     "左右側扁",
+     "粗壯後腳"
+    ],
+    []
+   ],
+   "photos": 326,
+   "tested": 83,
+   "top1": 72,
+   "top3": 76
+  },
+  {
+   "key": "蛔蟲",
+   "zh": "蛔蟲",
+   "latin": "Ascaris lumbricoides",
+   "species": "ascaris",
+   "group": "腸道線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      45,
+      75
+     ],
+     [
+      85,
+      95
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "凹凸蛋白膜",
+    "厚殼",
+    "黃棕色",
+    "線狀圓柱蟲體",
+    "三片唇"
+   ],
+   "byStage": [
+    [
+     "凹凸蛋白膜",
+     "厚殼",
+     "黃棕色"
+    ],
+    [],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體",
+     "三片唇"
+    ],
+    []
+   ],
+   "photos": 651,
+   "tested": 144,
+   "top1": 119,
+   "top3": 125
+  },
+  {
+   "key": "蜱",
+   "zh": "蜱",
+   "latin": "Ixodida",
+   "species": "tick",
+   "group": "蜱與蟎",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "八隻腳",
+    "無翅",
+    "背腹扁平",
+    "口器突出"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "八隻腳",
+     "無翅",
+     "背腹扁平",
+     "口器突出"
+    ],
+    []
+   ],
+   "photos": 852,
+   "tested": 177,
+   "top1": 156,
+   "top3": 170
+  },
+  {
+   "key": "蟠尾絲蟲",
+   "zh": "蟠尾絲蟲",
+   "latin": "Onchocerca volvulus",
+   "species": "onchocerca",
+   "group": "絲蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      150,
+      350
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "無鞘",
+    "尾端無核",
+    "線狀圓柱蟲體"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "無鞘",
+     "尾端無核"
+    ],
+    [
+     "線狀圓柱蟲體"
+    ],
+    []
+   ],
+   "photos": 123,
+   "tested": 34,
+   "top1": 14,
+   "top3": 20
+  },
+  {
+   "key": "蟯蟲",
+   "zh": "蟯蟲",
+   "latin": "Enterobius vermicularis",
+   "species": "enterobius",
+   "group": "腸道線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "genital",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      50,
+      60
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "一側扁平（D形）",
+    "含幼蟲",
+    "殼薄透明",
+    "線狀圓柱蟲體",
+    "頭翼"
+   ],
+   "byStage": [
+    [
+     "一側扁平（D形）",
+     "含幼蟲",
+     "殼薄透明"
+    ],
+    [],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體",
+     "頭翼"
+    ],
+    []
+   ],
+   "photos": 387,
+   "tested": 79,
+   "top1": 62,
+   "top3": 67
+  },
+  {
+   "key": "蠅類",
+   "zh": "蠅類",
+   "latin": "Muscidae",
+   "species": "flies",
+   "group": "雙翅目昆蟲",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "一對翅",
+    "短觸角",
+    "蛆狀",
+    "尾端氣孔"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "蛆狀",
+     "尾端氣孔"
+    ],
+    [
+     "六隻腳",
+     "一對翅",
+     "短觸角"
+    ],
+    []
+   ],
+   "photos": 1167,
+   "tested": 192,
+   "top1": 163,
+   "top3": 186
+  },
+  {
+   "key": "蠓",
+   "zh": "蠓",
+   "latin": "Ceratopogonidae",
+   "species": "ceratopogonidae",
+   "group": "雙翅目昆蟲",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "一對翅",
+    "翅有斑點",
+    "體型極小",
+    "觸角細長多毛"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "一對翅",
+     "翅有斑點",
+     "體型極小",
+     "觸角細長多毛"
+    ],
+    []
+   ],
+   "photos": 799,
+   "tested": 227,
+   "top1": 198,
+   "top3": 218
+  },
+  {
+   "key": "蠕型蟎",
+   "zh": "蠕型蟎",
+   "latin": "Demodex spp.",
+   "species": "mite",
+   "group": "蜱與蟎",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod",
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "八隻腳",
+    "長條雪茄形"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "八隻腳",
+     "長條雪茄形"
+    ],
+    []
+   ],
+   "photos": 145,
+   "tested": 32,
+   "top1": 21,
+   "top3": 23
+  },
+  {
+   "key": "衛氏肺吸蟲",
+   "zh": "衛氏肺吸蟲",
+   "latin": "Paragonimus westermani",
+   "species": "paragonimus",
+   "group": "吸蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      80,
+      120
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有卵蓋",
+    "有肩",
+    "後端殼增厚",
+    "未發育",
+    "黃棕色",
+    "有吸盤",
+    "肥厚卵圓蟲體"
+   ],
+   "byStage": [
+    [
+     "有卵蓋",
+     "有肩",
+     "後端殼增厚",
+     "未發育",
+     "黃棕色"
+    ],
+    [],
+    [],
+    [],
+    [
+     "有吸盤",
+     "肥厚卵圓蟲體"
+    ],
+    []
+   ],
+   "photos": 275,
+   "tested": 85,
+   "top1": 51,
+   "top3": 61
+  },
+  {
+   "key": "諾氏瘧原蟲",
+   "zh": "諾氏瘧原蟲",
+   "latin": "Plasmodium knowlesi",
+   "species": "p-knowlesi",
+   "group": "瘧原蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      6,
+      14
+     ]
+    ]
+   ],
+   "features": [
+    "細小環狀體",
+    "雙染色質點",
+    "一球多蟲",
+    "帶狀活動體",
+    "瘧色素",
+    "紅血球不脹大"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "細小環狀體",
+     "雙染色質點",
+     "一球多蟲",
+     "帶狀活動體",
+     "瘧色素",
+     "紅血球不脹大"
+    ]
+   ],
+   "photos": 138,
+   "tested": 17,
+   "top1": 11,
+   "top3": 14
+  },
+  {
+   "key": "貝氏等孢子蟲",
+   "zh": "貝氏等孢子蟲",
+   "latin": "Cystoisospora belli",
+   "species": "cystoisospora",
+   "group": "球蟲與微孢子蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue"
+   ],
+   "spans": [
+    [
+     [
+      20,
+      33
+     ]
+    ],
+    [
+     [
+      25,
+      30
+     ]
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "橢圓形",
+    "內含孢子囊",
+    "抗酸染成紅色"
+   ],
+   "byStage": [
+    [],
+    [
+     "橢圓形",
+     "內含孢子囊",
+     "抗酸染成紅色"
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 65,
+   "tested": 17,
+   "top1": 10,
+   "top3": 12
+  },
+  {
+   "key": "鉤蟲",
+   "zh": "鉤蟲",
+   "latin": "Ancylostoma / Necator",
+   "species": "hookworm",
+   "group": "腸道線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      56,
+      75
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "殼薄透明",
+    "四到八細胞",
+    "口腔長",
+    "生殖原基小",
+    "線狀圓柱蟲體",
+    "口囊有齒或切板"
+   ],
+   "byStage": [
+    [
+     "殼薄透明",
+     "四到八細胞"
+    ],
+    [],
+    [],
+    [
+     "口腔長",
+     "生殖原基小"
+    ],
+    [
+     "線狀圓柱蟲體",
+     "口囊有齒或切板"
+    ],
+    []
+   ],
+   "photos": 474,
+   "tested": 111,
+   "top1": 79,
+   "top3": 103
+  },
+  {
+   "key": "間日瘧原蟲",
+   "zh": "間日瘧原蟲",
+   "latin": "Plasmodium vivax",
+   "species": "p-vivax",
+   "group": "瘧原蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      6,
+      14
+     ]
+    ]
+   ],
+   "features": [
+    "紅血球脹大",
+    "紅血球有斑點",
+    "阿米巴狀活動體",
+    "瘧色素"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "紅血球脹大",
+     "紅血球有斑點",
+     "阿米巴狀活動體",
+     "瘧色素"
+    ]
+   ],
+   "photos": 445,
+   "tested": 113,
+   "top1": 74,
+   "top3": 108
+  },
+  {
+   "key": "陰蝨",
+   "zh": "陰蝨",
+   "latin": "Pthirus pubis",
+   "species": "lice",
+   "group": "蚤、蝨與蝽",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "無翅",
+    "蟹形",
+    "末端有爪"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "無翅",
+     "蟹形",
+     "末端有爪"
+    ],
+    []
+   ],
+   "photos": 155,
+   "tested": 27,
+   "top1": 24,
+   "top3": 26
+  },
+  {
+   "key": "陰道滴蟲",
+   "zh": "陰道滴蟲",
+   "latin": "Trichomonas vaginalis",
+   "species": "t-vaginalis",
+   "group": "腸道與泌尿生殖道鞭毛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "genital"
+   ],
+   "spans": [
+    [],
+    [],
+    [
+     [
+      7,
+      30
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "梨形",
+    "單核",
+    "鞭毛",
+    "波動膜",
+    "軸柱突出",
+    "波動膜短"
+   ],
+   "byStage": [
+    [],
+    [],
+    [
+     "梨形",
+     "單核",
+     "鞭毛",
+     "波動膜",
+     "軸柱突出",
+     "波動膜短"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 365,
+   "tested": 72,
+   "top1": 70,
+   "top3": 71
+  },
+  {
+   "key": "隱孢子蟲",
+   "zh": "隱孢子蟲",
+   "latin": "Cryptosporidium spp.",
+   "species": "cryptosporidium",
+   "group": "球蟲與微孢子蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue"
+   ],
+   "spans": [
+    [
+     [
+      4,
+      6
+     ]
+    ],
+    [
+     [
+      4.2,
+      5.4
+     ]
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "圓形",
+    "抗酸染成紅色"
+   ],
+   "byStage": [
+    [],
+    [
+     "圓形",
+     "抗酸染成紅色"
+    ],
+    [],
+    [],
+    [],
+    []
+   ],
+   "photos": 314,
+   "tested": 32,
+   "top1": 29,
+   "top3": 32
+  },
+  {
+   "key": "雙核阿米巴",
+   "zh": "雙核阿米巴",
+   "latin": "Dientamoeba fragilis",
+   "species": "dientamoeba",
+   "group": "腸道與泌尿生殖道鞭毛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool"
+   ],
+   "spans": [
+    [],
+    [],
+    [
+     [
+      5,
+      15
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "雙核",
+    "偽足",
+    "核仁碎成數顆"
+   ],
+   "byStage": [
+    [],
+    [],
+    [
+     "雙核",
+     "偽足",
+     "核仁碎成數顆"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 82,
+   "tested": 5,
+   "top1": 3,
+   "top3": 5
+  },
+  {
+   "key": "非致病性滴蟲",
+   "zh": "非致病性滴蟲",
+   "latin": "Pentatrichomonas hominis / Trichomonas tenax",
+   "species": "trichomonads-np",
+   "group": "腸道與泌尿生殖道鞭毛蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [],
+    [
+     [
+      6,
+      20
+     ]
+    ],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "梨形",
+    "單核",
+    "鞭毛",
+    "波動膜",
+    "軸柱突出"
+   ],
+   "byStage": [
+    [],
+    [],
+    [
+     "梨形",
+     "單核",
+     "鞭毛",
+     "波動膜",
+     "軸柱突出"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 19,
+   "tested": 3,
+   "top1": 3,
+   "top3": 3
+  },
+  {
+   "key": "鞭蟲",
+   "zh": "鞭蟲",
+   "latin": "Trichuris trichiura",
+   "species": "trichuris",
+   "group": "腸道線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "stool",
+    "worm"
+   ],
+   "spans": [
+    [
+     [
+      50,
+      55
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "兩端卵塞",
+    "腰鼓形",
+    "黃棕色",
+    "一端細長如鞭"
+   ],
+   "byStage": [
+    [
+     "兩端卵塞",
+     "腰鼓形",
+     "黃棕色"
+    ],
+    [],
+    [],
+    [],
+    [
+     "一端細長如鞭"
+    ],
+    []
+   ],
+   "photos": 408,
+   "tested": 73,
+   "top1": 63,
+   "top3": 66
+  },
+  {
+   "key": "馬來絲蟲",
+   "zh": "馬來絲蟲",
+   "latin": "Brugia malayi",
+   "species": "brugia",
+   "group": "絲蟲",
+   "kind": "parasite",
+   "specimens": [
+    "blood",
+    "tissue"
+   ],
+   "spans": [
+    [
+     [
+      177,
+      230
+     ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "有鞘",
+    "尾端兩個分離核",
+    "頭間隙長",
+    "核擁擠重疊"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "有鞘",
+     "尾端兩個分離核",
+     "頭間隙長",
+     "核擁擠重疊"
+    ],
+    [],
+    []
+   ],
+   "photos": 104,
+   "tested": 17,
+   "top1": 5,
+   "top3": 7
+  },
+  {
+   "key": "體蝨頭蝨",
+   "zh": "體蝨／頭蝨",
+   "latin": "Pediculus humanus",
+   "species": "lice",
+   "group": "蚤、蝨與蝽",
+   "kind": "parasite",
+   "specimens": [
+    "arthropod"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [
+     [
+      150,
+      60000
+     ]
+    ],
+    []
+   ],
+   "features": [
+    "六隻腳",
+    "無翅",
+    "背腹扁平",
+    "末端有爪",
+    "卵黏在毛髮或纖維上"
+   ],
+   "byStage": [
+    [
+     "卵黏在毛髮或纖維上"
+    ],
+    [],
+    [],
+    [],
+    [
+     "六隻腳",
+     "無翅",
+     "背腹扁平",
+     "末端有爪"
+    ],
+    []
+   ],
+   "photos": 404,
+   "tested": 81,
+   "top1": 61,
+   "top3": 71
+  },
+  {
+   "key": "麥地那線蟲",
+   "zh": "麥地那線蟲",
+   "latin": "Dracunculus medinensis",
+   "species": "dracunculus",
+   "group": "組織線蟲",
+   "kind": "parasite",
+   "specimens": [
+    "tissue",
+    "worm"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "從皮膚鑽出",
+    "線狀圓柱蟲體"
+   ],
+   "byStage": [
+    [],
+    [],
+    [],
+    [
+     "線狀圓柱蟲體"
+    ],
+    [
+     "從皮膚鑽出"
+    ],
+    []
+   ],
+   "photos": 76,
+   "tested": 17,
+   "top1": 15,
+   "top3": 15
+  },
+  {
+   "key": "齒齦阿米巴",
+   "zh": "齒齦阿米巴",
+   "latin": "Entamoeba gingivalis",
+   "species": "e-gingivalis",
+   "group": "阿米巴",
+   "kind": "parasite",
+   "specimens": [
+    "tissue"
+   ],
+   "spans": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "features": [
+    "偽足",
+    "核仁小而居中",
+    "吞噬白血球"
+   ],
+   "byStage": [
+    [],
+    [],
+    [
+     "偽足",
+     "核仁小而居中",
+     "吞噬白血球"
+    ],
+    [],
+    [],
+    []
+   ],
+   "photos": 22,
+   "tested": 3,
+   "top1": 2,
+   "top3": 2
+  }
+ ]
+}

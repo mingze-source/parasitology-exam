@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#F8FAF7" />
+    <script>
+      try { var p = localStorage.getItem('theme-pref');
+        if (p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>寄生蟲學跑考模擬器</title>
+    
+    <!-- SEO 與社群分享 (Open Graph / LINE / Facebook) 預覽優化 -->
+    <meta name="description" content="專為寄生蟲學跑考設計的智慧擬真測驗系統，支援打字填空、手動核對與手寫自動辨識，幫助您快速掌握學名與中文特徵，輕鬆取得高分！" />
+    <meta property="og:title" content="寄生蟲學跑考模擬器 - 醫學數位學習系統" />
+    <meta property="og:description" content="專為寄生蟲學跑考設計的智慧擬真測驗系統，支援打字、手動與手寫自動辨識評分，助您輕鬆拿高分！" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1532187863486-abf9d39d6618?auto=format&fit=crop&w=1200&h=630&q=80" />
+    <meta property="og:site_name" content="寄生蟲學跑考模擬器" />
+    
+    <!-- Nothing below may hold up the first paint: the fonts replace the system font when they arrive -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..800;1,400..700&amp;family=Noto+Sans+TC:wght@400;500;700;900&amp;family=Iansui&amp;display=swap" media="print" id="fonts">
+    <script>
+      document.getElementById('fonts').onload = function () { this.media = 'all'; };
+      // The question bank downloads together with the program (used in src/catalog.ts).
+      // It needs no sign-in while OPEN_ACCESS is on; when it is refused, the page asks again with the account.
+      function getBank() { return fetch('/api/learn?path=bank.json'); }
+      window.earlyBank = getBank().then(function (r) {
+        // A first-time visitor gets a guest pass, then asks again
+        return r.status === 401 ? fetch('/api/guest-pass', { method: 'POST' }).then(getBank) : r;
+      }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    </script>
+    <style>
+      /* The opening: a look through the eyepiece until the program has started (src/lib/opening.ts ends it).
+         Drawn by scripts/draw/opening.js. Only transform, opacity and one short blur move, so it keeps running while the program starts. */
+      #boot { --d: min(82vw, 60vh, 560px); --y: 44%; --tint: #F1C9B4; --edge: #C98D7C; position: fixed; inset: 0; z-index: 99999; overflow: hidden; background: #23273B; }
+      #boot[data-scene="giardia"] { --tint: #EFCB86; --edge: #B98238; }
+      #boot[data-scene="microfilaria"] { --tint: #CDC6EA; --edge: #8579B4; }
+      #boot div { position: absolute; }
+      #boot .field { left: 50%; top: var(--y); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; overflow: hidden; transition: opacity .35s; background: url(/src/assets/drawn/boot-grain.webp), radial-gradient(circle at 46% 42%, #FFF6DF 0, var(--tint) 58%, var(--edge) 100%); background-blend-mode: soft-light; }
+      #boot .view { inset: 0; animation: boot-focus 1.1s ease-out both; }
+      #boot .rim { inset: 0; transform-origin: 50% var(--y); transition: transform .75s cubic-bezier(.6, 0, .75, .3), opacity .25s .5s; background: url(/src/assets/drawn/boot-grain.webp), radial-gradient(circle at 50% var(--y), #0D101C calc(var(--d) / 2), #151928 calc(var(--d) / 2 + 13px), #59627F calc(var(--d) / 2 + 15px), #3A4058 calc(var(--d) / 2 + 34px), #2B3047 calc(var(--d) / 2 + 20vmax), #1D2032 calc(var(--d) / 2 + 60vmax)); background-blend-mode: soft-light;
+        -webkit-mask: radial-gradient(circle at 50% var(--y), transparent calc(var(--d) / 2 - 1px), #000 calc(var(--d) / 2)); mask: radial-gradient(circle at 50% var(--y), transparent calc(var(--d) / 2 - 1px), #000 calc(var(--d) / 2)); }
+      #boot .bit { width: calc(var(--s) * 21%); aspect-ratio: 1; background: url(/src/assets/drawn/boot-cell.webp) center / contain no-repeat; animation: boot-drift 9s ease-in-out infinite alternate; }
+      #boot[data-scene="giardia"] .bit { width: calc(var(--s) * 23%); background-image: url(/src/assets/drawn/boot-cyst.webp); }
+      #boot[data-scene="giardia"] .bit:nth-child(3n) { display: none; }
+      #boot[data-scene="microfilaria"] .bit { width: calc(var(--s) * 11%); }
+      #boot .path { inset: 0; }
+      #boot .body { left: 50%; top: 50%; overflow: hidden; }
+      #boot .beat { inset: 0 auto 0 0; width: 800%; background-size: 100% 100%; animation: boot-beat .8s steps(8) infinite; }
+      #boot[data-scene="trypanosome"] .path { animation: boot-cross 5.5s linear -1.6s infinite; }
+      #boot[data-scene="trypanosome"] .body { width: 66%; aspect-ratio: 330 / 130; margin: -13% 0 0 -33%; }
+      #boot[data-scene="trypanosome"] .beat { background-image: url(/src/assets/drawn/boot-trypanosome.webp); }
+      #boot[data-scene="giardia"] .path { animation: boot-leaf 3.4s ease-in-out infinite alternate; }
+      #boot[data-scene="giardia"] .body { width: 62%; aspect-ratio: 330 / 340; margin: -32% 0 0 -31%; }
+      #boot[data-scene="giardia"] .beat { background-image: url(/src/assets/drawn/boot-giardia.webp); animation-duration: .6s; }
+      #boot[data-scene="microfilaria"] .path { animation: boot-lash 4.2s ease-in-out infinite alternate; }
+      #boot[data-scene="microfilaria"] .body { width: 74%; aspect-ratio: 330 / 170; margin: -19% 0 0 -37%; }
+      #boot[data-scene="microfilaria"] .beat { background-image: url(/src/assets/drawn/boot-microfilaria.webp); animation-duration: 1s; }
+      #boot .word { left: 50%; top: calc(var(--y) + var(--d) / 2 + 30px); width: 260px; height: 96px; margin-left: -130px; background: url(/src/assets/drawn/boot-word-trypanosome.webp) center / contain no-repeat; transition: opacity .2s; }
+      #boot[data-scene="giardia"] .word { background-image: url(/src/assets/drawn/boot-word-giardia.webp); }
+      #boot[data-scene="microfilaria"] .word { background-image: url(/src/assets/drawn/boot-word-microfilaria.webp); }
+      #boot .word span { position: absolute; clip-path: inset(50%); }
+      #boot .slow { left: 0; right: 0; bottom: 18px; text-align: center; font: 14px system-ui, sans-serif; color: #C9BFB4; visibility: hidden; animation: boot-slow 0s 15s forwards; }
+      #boot .slow a { color: #F6E7CB; }
+      /* The end: the eye moves into the eyepiece and the site is behind it */
+      #boot[data-done] { background: none; pointer-events: none; }
+      #boot[data-done] .field, #boot[data-done] .word, #boot[data-done] .slow { opacity: 0; }
+      #boot[data-done] .rim { transform: scale(7); opacity: 0; }
+      @keyframes boot-focus { from { filter: blur(12px); transform: scale(1.1); } 60% { filter: blur(1.5px); } to { filter: blur(0); transform: none; } }
+      @keyframes boot-beat { to { transform: translateX(-100%); } }
+      @keyframes boot-cross { from { transform: translate(-92%, 16%) rotate(-10deg); } to { transform: translate(92%, -16%) rotate(-10deg); } }
+      @keyframes boot-leaf { from { transform: translate(-9%, -5%) rotate(-24deg); } to { transform: translate(9%, 6%) rotate(20deg); } }
+      @keyframes boot-lash { from { transform: translate(-5%, 4%) rotate(-20deg); } to { transform: translate(5%, -4%) rotate(12deg); } }
+      @keyframes boot-drift { to { transform: translate(26%, -18%) rotate(14deg); } }
+      @keyframes boot-slow { to { visibility: visible; } }
+      @media (prefers-reduced-motion: reduce) { #boot div { animation: none !important; } #boot .rim { transform: none !important; transition: opacity .3s; } #boot[data-scene="trypanosome"] .path { transform: rotate(-10deg); } #boot .slow { animation: boot-slow 0s 15s forwards !important; } }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <link rel="icon" type="image/png" href="/logo.png">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot" data-scene="trypanosome">
+      <script>document.currentScript.parentNode.dataset.scene = ['trypanosome', 'giardia', 'microfilaria'][Math.floor(Math.random() * 3)];</script>
+      <div class="field"><div class="view">
+        <div class="bit" style="--s:1;left:-6%;top:26%;animation-delay:0s"></div>
+        <div class="bit" style="--s:1;left:66%;top:4%;animation-delay:-3s"></div>
+        <div class="bit" style="--s:1.04;left:80%;top:60%;animation-delay:-6s"></div>
+        <div class="bit" style="--s:0.96;left:14%;top:68%;animation-delay:-2s"></div>
+        <div class="bit" style="--s:1;left:50%;top:82%;animation-delay:-5s"></div>
+        <div class="bit" style="--s:1.02;left:30%;top:-7%;animation-delay:-7s"></div>
+        <div class="bit" style="--s:0.94;left:20%;top:12%;animation-delay:-4s"></div>
+        <div class="bit" style="--s:0.95;left:60%;top:66%;animation-delay:-8s"></div>
+        <div class="bit" style="--s:1;left:88%;top:30%;animation-delay:-1s"></div>
+        <div class="bit" style="--s:0.97;left:2%;top:52%;animation-delay:-6s"></div>
+        <div class="bit" style="--s:0.93;left:36%;top:60%;animation-delay:-3s"></div>
+        <div class="bit" style="--s:0.96;left:48%;top:14%;animation-delay:-5s"></div>
+        <div class="path"><div class="body"><div class="beat"></div></div></div>
+      </div></div>
+      <div class="rim"></div>
+      <div class="word" role="status"><span>載入中…</span></div>
+      <div class="slow">等很久了嗎？<a href="">重新整理</a></div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

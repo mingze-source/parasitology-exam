@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.vercel
+/content/learn/img/
+/content/learn/thumb/
+# Photo archives are kept in a private store (scripts/photo-store.mjs)
+/content/learn/media/*.bin
+/content/photos/*.bin

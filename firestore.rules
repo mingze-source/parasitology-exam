@@ -1,0 +1,242 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Helpers ----------
+    // The real address is only in the published rules (Firebase console). When publishing this file,
+    // put it here first; do not commit it.
+    function ownerEmail() { return 'OWNER_EMAIL'; }
+
+    function isSignedIn() { return request.auth != null; }
+
+    // The site owner (verified Google account with the owner e-mail)
+    function isOwnerAccount() {
+      return isSignedIn() &&
+        request.auth.token.email == ownerEmail() &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) || isOwnerAccount());
+    }
+
+    // Approved (status == 'active') users, plus admins
+    function isActiveUser() {
+      return isSignedIn() && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('status', 'pending') == 'active')
+      );
+    }
+
+    function isSelf(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Does this document belong to the site owner?
+    function isOwnerDoc() { return existing().get('email', '') == ownerEmail(); }
+
+    // ---------- Admins ----------
+    match /admins/{adminId} {
+      // Everyone may check whether THEY are an admin; only admins may list all admins
+      allow get: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin();
+      // The owner's admin entry can never be removed
+      allow delete: if isAdmin() && !isOwnerDoc();
+    }
+
+    // ---------- Questions (approved users only) ----------
+    match /questions/{questionId} {
+      allow read: if isActiveUser();
+      allow write: if isAdmin();
+    }
+
+    // Question-bank version marker used for client-side caching
+    match /meta/{docId} {
+      allow read: if isActiveUser();
+      allow write: if isAdmin();
+    }
+
+    // ---------- Exam results ----------
+    match /examResults/{resultId} {
+      allow create: if isActiveUser() &&
+        incoming().userId == request.auth.uid &&
+        incoming().score is number &&
+        incoming().score >= 0 && incoming().score <= 100 &&
+        incoming().timestamp == request.time &&
+        (!('questions' in incoming()) || incoming().questions.size() <= 100);
+      allow get, list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- Users ----------
+    match /users/{userId} {
+      allow get: if isAdmin() || isSelf(userId);
+      allow list: if isAdmin();
+
+      // New accounts start as 'pending'; only the owner may create their own doc as 'active'
+      // The stored e-mail must be the one the user signed in with, so nobody can
+      // pass their document off as the owner's (which admins cannot block or delete).
+      allow create: if isSelf(userId) &&
+        incoming().email == request.auth.token.email &&
+        (!('uid' in incoming()) || incoming().uid == request.auth.uid) &&
+        // capture / AI permissions are granted by admins only
+        !('canCapture' in incoming()) && !('canAI' in incoming()) &&
+        (
+          incoming().status == 'pending' ||
+          (isOwnerAccount() && incoming().status == 'active')
+        );
+
+      allow update: if
+        // Admins may edit users, but may never block/deactivate the owner
+        (isAdmin() && !(isOwnerDoc() && incoming().get('status', 'active') != 'active')) ||
+        // Users may update their own doc, except protected fields
+        (isSelf(userId) && !incoming().diff(existing()).affectedKeys().hasAny(['status', 'tag', 'uid', 'email', 'canCapture', 'canAI']));
+
+      // The owner's account can never be deleted
+      allow delete: if isAdmin() && !isOwnerDoc();
+    }
+
+    // ---------- Mistakes (wrong-answer notebook) ----------
+    match /mistakes/{mistakeId} {
+      allow get, list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isActiveUser() && incoming().userId == request.auth.uid;
+      allow update: if isAdmin() ||
+        (isActiveUser() && existing().userId == request.auth.uid && incoming().userId == request.auth.uid);
+      allow delete: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+    }
+
+    // ---------- Bookmarks + personal notes ----------
+    match /bookmarks/{bookmarkId} {
+      allow get, list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create, update: if isActiveUser() &&
+        bookmarkId == request.auth.uid + '_' + incoming().questionId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasOnly(['userId', 'questionId', 'note', 'createdAt', 'updatedAt']) &&
+        incoming().note is string && incoming().note.size() <= 2000 &&
+        (resource == null || existing().userId == request.auth.uid);
+      // Admins may delete them too (when removing an account)
+      allow delete: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // ---------- Login logs (append-only) ----------
+    match /loginLogs/{logId} {
+      // Any signed-in user records their own login (including pending/blocked accounts)
+      allow create: if isSignedIn() &&
+        incoming().uid == request.auth.uid &&
+        incoming().keys().hasOnly(['uid', 'email', 'displayName', 'status', 'device', 'timestamp']) &&
+        incoming().timestamp == request.time &&
+        incoming().email is string && incoming().email.size() <= 200 &&
+        incoming().displayName is string && incoming().displayName.size() <= 200 &&
+        incoming().status in ['active', 'pending', 'blocked'] &&
+        incoming().device is string && incoming().device.size() <= 100;
+      allow read: if isAdmin();
+      // Logs can't be edited or deleted from the website
+      allow update, delete: if false;
+    }
+
+    // ================= Learning zone =================
+    function str(v, max) { return v is string && v.size() <= max; }
+    function ownsOrAdmin() { return isSignedIn() && (existing().userId == request.auth.uid || isAdmin()); }
+
+    // Personal notes, own tags, 重點複習 flag and hidden photos per species
+    // learnNotes/{uid}_{speciesId}
+    match /learnNotes/{docId} {
+      allow get, list: if ownsOrAdmin();
+      allow create, update: if isActiveUser() &&
+        docId == request.auth.uid + '_' + incoming().speciesId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasOnly(['userId', 'speciesId', 'note', 'tags', 'keyReview', 'hiddenPhotos', 'updatedAt']) &&
+        str(incoming().speciesId, 60) &&
+        (!('note' in incoming()) || str(incoming().note, 4000)) &&
+        (!('tags' in incoming()) || (incoming().tags is list && incoming().tags.size() <= 30)) &&
+        (!('keyReview' in incoming()) || incoming().keyReview is bool) &&
+        (!('hiddenPhotos' in incoming()) || (incoming().hiddenPhotos is list && incoming().hiddenPhotos.size() <= 400)) &&
+        (resource == null || existing().userId == request.auth.uid);
+      allow delete: if ownsOrAdmin();
+    }
+
+    // 我的圖片: photos a student adds to a species page (compressed, stored inline). Source is required.
+    match /userPhotos/{photoId} {
+      allow get, list: if ownsOrAdmin();
+      allow create: if isActiveUser() && incoming().userId == request.auth.uid &&
+        incoming().keys().hasOnly(['userId', 'speciesId', 'dataUrl', 'caption', 'source', 'createdAt']) &&
+        str(incoming().speciesId, 60) &&
+        str(incoming().dataUrl, 400000) && incoming().dataUrl.matches('^data:image/(jpeg|webp|png);base64,.+') &&
+        str(incoming().caption, 200) && str(incoming().source, 200) && incoming().source.size() > 0;
+      allow update: if isActiveUser() && existing().userId == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'source']) &&
+        str(incoming().caption, 200) && str(incoming().source, 200) && incoming().source.size() > 0;
+      allow delete: if ownsOrAdmin();
+    }
+
+    // 圖片待更正: a student flags a question photo or a notes figure; admins resolve
+    match /photoReports/{reportId} {
+      allow get, list: if ownsOrAdmin();
+      allow create: if isActiveUser() && incoming().userId == request.auth.uid &&
+        incoming().keys().hasOnly(['userId', 'email', 'targetType', 'targetId', 'imageUrl', 'label', 'reason', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+        incoming().status == 'open' && incoming().targetType in ['question', 'figure'] &&
+        str(incoming().targetId, 200) && str(incoming().reason, 1000) && str(incoming().label, 300) &&
+        str(incoming().imageUrl, 2000) && str(incoming().email, 200);
+      allow update: if isAdmin() ||
+        (isActiveUser() && existing().userId == request.auth.uid &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['reason', 'status', 'updatedAt']) &&
+         incoming().status in ['open', 'withdrawn'] && str(incoming().reason, 1000));
+      allow delete: if ownsOrAdmin();
+    }
+
+    // Flashcard memory state (FSRS)  cardReviews/{uid}_{cardId}
+    match /cardReviews/{docId} {
+      allow get, list: if ownsOrAdmin();
+      allow create, update: if isActiveUser() &&
+        docId == request.auth.uid + '_' + incoming().cardId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasOnly(['userId', 'cardId', 'species', 'fsrsS', 'fsrsD', 'reps', 'lapses', 'intervalDays', 'lastReviewAt', 'dueAt', 'lastRating']) &&
+        (resource == null || existing().userId == request.auth.uid);
+      allow delete: if ownsOrAdmin();
+    }
+
+    // Written (筆試) practice record per question  writtenAnswers/{uid}_{questionId}
+    match /writtenAnswers/{docId} {
+      allow get, list: if ownsOrAdmin();
+      allow create, update: if isActiveUser() &&
+        docId == request.auth.uid + '_' + incoming().questionId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasOnly(['userId', 'questionId', 'species', 'unit', 'attempts', 'correct', 'lastCorrect', 'lastAt']) &&
+        incoming().attempts is int && incoming().correct is int &&
+        (resource == null || existing().userId == request.auth.uid);
+      allow delete: if ownsOrAdmin();
+    }
+
+    // Reading progress, tour state, daily-species snooze  learnProgress/{uid}
+    match /learnProgress/{userId} {
+      allow get: if isSelf(userId) || isAdmin();
+      allow create, update: if isActiveUser() && isSelf(userId) &&
+        incoming().keys().hasOnly(['viewed', 'passed', 'updatedAt', 'tourVersion', 'dailyMutedUntil', 'seenChangelog']);
+      allow delete: if isSelf(userId) || isAdmin();
+    }
+
+    // Feature hotspots on figures (admins draw them, everyone approved reads them)
+    match /annotations/{figureKey} {
+      allow read: if isActiveUser();
+      allow write: if isAdmin();
+    }
+
+    // Announcements shown on the home page
+    match /announcements/{id} {
+      allow read: if isActiveUser();
+      allow write: if isAdmin();
+    }
+
+    // ---------- Whitelist (not used by the app; admin only) ----------
+    match /whitelist/{email} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

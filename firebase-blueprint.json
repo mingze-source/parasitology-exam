@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "Question": {
+      "title": "Question",
+      "description": "A single question in the parasitology exam",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "answer": { "type": "string" },
+        "category": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["imageUrl", "answer", "category"]
+    },
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and access status",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "active", "blocked"] },
+        "tag": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "status"]
+    },
+    "Mistake": {
+      "title": "Wrong Answer / Mistake",
+      "description": "A question that the user marked as incorrect for review",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionId": { "type": "string" },
+        "question": { "$ref": "#/entities/Question" },
+        "attemptCount": { "type": "integer" },
+        "lastAttemptedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questionId", "question"]
+    },
+    "ExamResult": {
+      "title": "Exam Result",
+      "description": "The result of a completed exam session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "answers": { "type": "object" },
+        "score": { "type": "number" },
+        "categoryScores": { "type": "object" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "answers", "timestamp"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "User with admin privileges",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    }
+  },
+  "firestore": {
+    "/questions/{questionId}": {
+      "schema": "Question",
+      "description": "Collection of all exam questions"
+    },
+    "/examResults/{resultId}": {
+      "schema": "ExamResult",
+      "description": "Results of exams taken by users"
+    },
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "List of authorized admins"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Information about registered users"
+    },
+    "/mistakes/{mistakeId}": {
+      "schema": "Mistake",
+      "description": "Questions users answered incorrectly"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "寄生蟲學跑考模擬器",
+  "description": "專業寄生蟲學實驗跑考模擬系統，提供 20 秒限時作答、雷達圖能力分析及完整的後台管理功能。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

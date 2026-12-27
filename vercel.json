@@ -1,0 +1,83 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "node scripts/photo-store.mjs && vite build",
+  "outputDirectory": "dist",
+  "regions": [
+    "hnd1"
+  ],
+  "functions": {
+    "api/learn.ts": {
+      "includeFiles": "{content/learn/**,firebase-applet-config.json}"
+    },
+    "api/learn-photos.ts": {
+      "includeFiles": "{content/photos/**,firebase-applet-config.json}"
+    },
+    "api/tutor.ts": {
+      "includeFiles": "{content/learn/search.json,content/learn/index.json,content/learn/species/*.json,firebase-applet-config.json}",
+      "maxDuration": 30
+    },
+    "api/recognize-handwriting.ts": {
+      "includeFiles": "firebase-applet-config.json"
+    },
+    "api/drive-photo.ts": {
+      "includeFiles": "firebase-applet-config.json",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|models/|robots\\.txt).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/models/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noai, noimageai"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://apis.google.com 'sha256-vdZ9GH1FVQkdQyAgEBKuLzUoG8LWCELOYRN8Lk8dtG4=' 'sha256-Rt2KPVkF4TB472a1WqyOXJQOFERw9HvgQ4GB6hrH4oc=' 'sha256-7hhdchOTal1GYcu1mH0OxwlzWIO27zFv6UHuhK7z9aA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' data: blob: https://*.googleapis.com https://apis.google.com https://inputtools.google.com; worker-src 'self' blob:; frame-src https://gen-lang-client-0504306787.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+        }
+      ]
+    }
+  ]
+}
