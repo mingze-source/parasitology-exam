@@ -9,8 +9,9 @@ const googleKey = () => process.env.IDENTIFY_GEMINI_API_KEY || "";
 const groqKey = () => process.env.IDENTIFY_GROQ_API_KEY || "";
 
 export interface Asked { id: string; label: string; company: "Google" | "Groq" }
-/** In the order they are tried. Each has its own daily allowance on the free tier. */
+/** In the order they are tried. Gemini 4 Neon needs a project with billing; the others also have a free tier. */
 export const MODELS: Asked[] = [
+  { id: "gemini-4-neon", label: "Gemini 4 Neon", company: "Google" },
   { id: "gemini-helium", label: "Gemini Helium", company: "Google" },
   { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen", company: "Google" },
   { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", company: "Google" },

@@ -76,7 +76,7 @@ test('one visitor cannot use up the allowance', async () => {
     assert.deepEqual(got.map(g => g.status), [200, 200, 200, 429])
     assert.equal(got[0].body.company, 'Groq')
     assert.equal(got[0].body.candidates[0].zh, '鞭蟲')
-    assert.equal((await askModel(MODELS[3], 'x', AbortSignal.timeout(1000))).parasite, true)
+    assert.equal((await askModel(MODELS.find(m => m.company === 'Groq')!, 'x', AbortSignal.timeout(1000))).parasite, true)
   } finally { globalThis.fetch = real; delete process.env.IDENTIFY_GROQ_API_KEY }
 })
 
