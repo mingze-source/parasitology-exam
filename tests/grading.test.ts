@@ -86,3 +86,21 @@ test('a relative with a similar name does not score', () => {
   assert.deepEqual(scores('縮小包膜絛蟲', '短小包膜絛蟲'), [0]);
   assert.deepEqual(scores('人蛔蟲卵', '蛔蟲'), [1]);
 });
+
+test('singular and plural English names score the same', () => {
+  const same = (a: string, b: string) => {
+    const photos = bank.filter((q: any) => q.accepted.some((s: string) => [a, b].includes(s.toLowerCase())));
+    assert.ok(photos.length, a);
+    for (const q of photos) for (const w of [a, b]) assert.equal(gradeFor(w, q).score, 2, `${w} for ${q.id}`);
+  };
+  same('platelet', 'platelets');
+  same('howell-jolly body', 'howell-jolly bodies');
+  same('white blood cell', 'white blood cells');
+  same('flea', 'fleas');
+  same('sand fly', 'sand flies');
+  same('housefly', 'houseflies');
+  // Latin names keep their last "s"
+  const hominis = bank.find((q: any) => q.en === 'Blastocystis hominis');
+  assert.equal(gradeFor('Blastocystis homini', hominis).score, 0);
+  assert.deepEqual(scores('platelets', '鞭蟲'), [0]);
+});
