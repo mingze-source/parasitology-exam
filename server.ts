@@ -7,6 +7,7 @@ import guestPassHandler from "./api/guest-pass.js";
 import learnHandler from "./api/learn.js";
 import learnPhotosHandler from "./api/learn-photos.js";
 import tutorHandler from "./api/tutor.js";
+import secondOpinionHandler from "./api/second-opinion.js";
 import drivePhotoHandler from "./api/drive-photo.js";
 
 // Local development / self-hosted server.
@@ -30,6 +31,7 @@ app.post("/api/guest-pass", (req, res) => guestPassHandler(req, res));
 app.get("/api/learn", (req, res) => learnHandler(req, res));
 app.get("/api/learn-photos", (req, res) => learnPhotosHandler(req, res));
 app.post("/api/tutor", (req, res) => tutorHandler(req, res));
+app.all("/api/second-opinion", (req, res) => secondOpinionHandler(req, res));
 app.post("/api/drive-photo", (req, res) => drivePhotoHandler(req, res));
 
 // Serve frontend assets

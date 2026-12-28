@@ -244,3 +244,11 @@ export function lengthInField(size: number, field: Pick<Field, 'radius'>, object
 
 /** Whether the first target stands out enough to be read without asking which one is meant. */
 export const standsOut = (list: { rank: number }[]) => list.length > 0 && list[0].rank >= 0.45 && (list.length < 2 || list[1].rank < list[0].rank * 0.6);
+
+/** How two answers relate. Each list is best first; an empty list means no answer. `shared`: the best name both have, by joint rank. */
+export function compareOpinions(ours: string[], theirs: string[]): { kind: 'same' | 'overlap' | 'differ' | 'only-theirs' | 'none'; shared: string | null } {
+  if (!theirs.length) return { kind: 'none', shared: null };
+  if (!ours.length) return { kind: 'only-theirs', shared: null };
+  const both = ours.filter(k => theirs.includes(k)).sort((a, b) => ours.indexOf(a) + theirs.indexOf(a) - ours.indexOf(b) - theirs.indexOf(b));
+  return { kind: ours[0] === theirs[0] ? 'same' : both.length ? 'overlap' : 'differ', shared: both[0] ?? null };
+}

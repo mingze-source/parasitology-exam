@@ -106,7 +106,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'identify', title: '影像辨識', about: '上傳或拍一張照片，列出最像的蟲', art: 'd-objectives', start: '/learn', own: { to: '/learn/identify', label: '用自己的照片試' },
     steps: [
-      { title: '上傳或直接拍', body: '用題庫的一張照片示範。第一次要先下載模型，請等一下。照片只在你的裝置上分析，不會上傳。',
+      { title: '上傳或直接拍', body: '用題庫的一張照片示範。第一次要先下載模型，請等一下。照片預設只在你的裝置上分析，不會上傳。',
         play: async h => {
           await h.contents('影像辨識'); await h.press(labelled('上傳照片'));
           await h.upload('#root input[type="file"]', () => picture(SAMPLE));

@@ -12,7 +12,7 @@
     "clean": "rm -rf dist",
     "photos": "node scripts/photo-store.mjs",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/grading.test.ts tests/bank.test.ts tests/identify.test.ts tests/guest.test.ts tests/access.test.ts tests/own-notes.test.ts tests/exam-mix.test.ts tests/portraits.test.ts tests/photo-store.test.ts"
+    "test": "tsx --test tests/grading.test.ts tests/bank.test.ts tests/identify.test.ts tests/guest.test.ts tests/access.test.ts tests/own-notes.test.ts tests/exam-mix.test.ts tests/portraits.test.ts tests/photo-store.test.ts tests/second-opinion.test.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

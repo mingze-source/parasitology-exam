@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { sharpSide } from '../../learn/identify';
 import { ZoomIn, ZoomOut, RotateCw, Maximize, Lasso, Move } from 'lucide-react';
 
 const OUT = 448;
@@ -8,9 +9,9 @@ const START: View = { zoom: 1, x: 0, y: 0, turn: 0 };
 
 /**
  * Square viewfinder. The person circles one specimen, or drags and zooms until it fills the frame;
- * `cropRef` returns exactly what is inside, and its side in photo pixels. x, y are fractions of the frame.
+ * `cropRef` returns exactly what is inside, its side in photo pixels, and the same square in the photo's own resolution. x, y are fractions of the frame.
  */
-export function PhotoFramer({ image, cropRef, onTouch }: { image: HTMLCanvasElement; onTouch?: () => void; cropRef: React.MutableRefObject<(() => { canvas: HTMLCanvasElement; side: number }) | null> }) {
+export function PhotoFramer({ image, cropRef, onTouch }: { image: HTMLCanvasElement; onTouch?: () => void; cropRef: React.MutableRefObject<(() => { canvas: HTMLCanvasElement; side: number; sharp: HTMLCanvasElement }) | null> }) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [view, setView] = useState<View>(START);
   const [mode, setMode] = useState<'circle' | 'move'>('circle');
@@ -51,7 +52,7 @@ export function PhotoFramer({ image, cropRef, onTouch }: { image: HTMLCanvasElem
   useEffect(() => { setView({ ...START, zoom: min }); setMode('circle'); }, [image, min]);
   useEffect(() => {
     if (canvas.current) paint(canvas.current, 720);
-    cropRef.current = () => { const c = document.createElement('canvas'); paint(c, OUT); return { canvas: c, side: Math.min(image.width, image.height) / view.zoom }; };
+    cropRef.current = () => { const c = document.createElement('canvas'), sharp = document.createElement('canvas'), side = Math.min(image.width, image.height) / view.zoom; paint(c, OUT); paint(sharp, sharpSide(side)); return { canvas: c, side, sharp }; };
   }, [paint, cropRef, image, view.zoom]);
 
   // React attaches wheel listeners as passive, so the page would scroll while zooming

@@ -221,13 +221,16 @@ async function searchPhoto(photo: HTMLCanvasElement, cancelled: () => boolean): 
   return distinct(found.sort((a, b) => b.rank - a.rank)).slice(0, 3);
 }
 
+/** Side of a square kept for a second opinion: every pixel the photo has, within reason. */
+export const sharpSide = (side: number) => Math.round(Math.max(448, Math.min(1024, side)));
+
 /** The square of the photo as its own picture, the way PhotoFramer hands it over. */
-export function cut(photo: HTMLCanvasElement, s: Square): HTMLCanvasElement {
+export function cut(photo: HTMLCanvasElement, s: Square, out = 448): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = c.height = 448;
+  c.width = c.height = out;
   const g = c.getContext('2d')!;
   g.imageSmoothingQuality = 'high';
-  g.drawImage(photo, s.x, s.y, s.size, s.size, 0, 0, 448, 448);
+  g.drawImage(photo, s.x, s.y, s.size, s.size, 0, 0, out, out);
   return c;
 }
 

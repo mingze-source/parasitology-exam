@@ -17,6 +17,10 @@
       "includeFiles": "{content/learn/search.json,content/learn/index.json,content/learn/species/*.json,firebase-applet-config.json}",
       "maxDuration": 30
     },
+    "api/second-opinion.ts": {
+      "includeFiles": "{public/models/identify/meta.json,firebase-applet-config.json}",
+      "maxDuration": 60
+    },
     "api/recognize-handwriting.ts": {
       "includeFiles": "firebase-applet-config.json"
     },

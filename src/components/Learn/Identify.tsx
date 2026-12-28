@@ -7,10 +7,11 @@ import { getCompare, getSpecies, useAsync } from '../../learn/api';
 import { portraitOfClass, portraitSrc } from '../../lib/portraits';
 import { useLearn } from '../../learn/context';
 import type { EggSize } from '../../learn/types';
-import { cut, findField, findTargets, MARGIN, loadIdentifier, readPhoto, shippedPhoto, similarPhotos, type Reading, type Similar } from '../../learn/identify';
+import { cut, findField, findTargets, MARGIN, loadIdentifier, readPhoto, sharpSide, shippedPhoto, similarPhotos, type Reading, type Similar } from '../../learn/identify';
 import { askFeatures, average, lengthInField, measured, percent, rank, readFeatures, standsOut, tellApart, type Candidate, type Field, type IdentifyMeta, type Specimen, type Square } from '../../lib/identifyScore';
 import { PhotoFramer } from './PhotoFramer';
 import { CameraDialog } from './CameraDialog';
+import { SecondOpinion } from './SecondOpinion';
 import { SecureImage } from './SecureImage';
 import { Sci } from './RichText';
 
@@ -37,7 +38,8 @@ async function toCanvas(file: Blob): Promise<HTMLCanvasElement> {
 }
 
 /** `pixels`: length of the target in the photo as taken. `perField`: length of the target as a share of the eyepiece field; null when the field's edge is not in the photo. */
-interface View extends Reading { thumb: string; perField: number | null; pixels: number }
+/** `sharp`: the same square as a JPEG in the photo's own resolution, kept for a second opinion; made here, sent only when asked for. */
+interface View extends Reading { thumb: string; perField: number | null; pixels: number; sharp: string }
 
 export default function Identify() {
   const { byId } = useLearn();
@@ -61,7 +63,7 @@ export default function Identify() {
   const manual = useRef(false); // the person asked to circle; do not answer on our own
   const touched = useRef(false);
   const stopLooking = useRef(() => {});
-  const crop = useRef<(() => { canvas: HTMLCanvasElement; side: number }) | null>(null);
+  const crop = useRef<(() => { canvas: HTMLCanvasElement; side: number; sharp: HTMLCanvasElement }) | null>(null);
   const picker = useRef<HTMLInputElement | null>(null);
   const results = useRef<HTMLDivElement | null>(null);
   const { data: compare } = useAsync(getCompare, []);
@@ -70,8 +72,8 @@ export default function Identify() {
   useEffect(start, []);
 
   const field = useMemo(() => photo && findField(photo), [photo]);
-  const readView = async (canvas: HTMLCanvasElement, side: number): Promise<View> => ({
-    ...(await readPhoto(canvas)), thumb: canvas.toDataURL('image/jpeg', 0.8), pixels: side / MARGIN, perField: field && side / MARGIN / (field.radius * 2),
+  const readView = async (canvas: HTMLCanvasElement, side: number, sharp: HTMLCanvasElement): Promise<View> => ({
+    ...(await readPhoto(canvas)), sharp: sharp.toDataURL('image/jpeg', 0.92), thumb: canvas.toDataURL('image/jpeg', 0.8), pixels: side / MARGIN, perField: field && side / MARGIN / (field.radius * 2),
   });
   const estimate = (list: View[], x: number | null) => {
     const known = list.flatMap(v => v.perField === null ? [] : [v.perField]);
@@ -104,7 +106,7 @@ export default function Identify() {
       if (stop) return;
       if (t[0] && (standsOut(t) || t[0].score >= meta.sure)) {
         // Obvious where to look: answer right away, unless the name is unsure and other targets compete, or the person has started framing.
-        const view = await readView(cut(photo, t[0]), t[0].size);
+        const view = await readView(cut(photo, t[0]), t[0].size, cut(photo, t[0], sharpSide(t[0].size)));
         const near = await similarPhotos([view]);
         if (stop) return;
         const { verdict } = rank(view.probs, meta, { specimen, cosine: near.best, length: estimate([view], objective), stage: view.stage });
@@ -133,8 +135,8 @@ export default function Identify() {
     if (!crop.current || busy) return;
     setBusy(true); stopLooking.current();
     try {
-      const { canvas, side } = crop.current();
-      await show(await readView(canvas, side));
+      const { canvas, side, sharp } = crop.current();
+      await show(await readView(canvas, side, sharp));
     } catch (e) {
       console.error(e); toast.error('辨識失敗，請再試一次。');
     } finally { setBusy(false); }
@@ -142,7 +144,7 @@ export default function Identify() {
   const pick = async (t: Square) => {
     if (busy || !photo) return;
     setBusy(true);
-    try { await show(await readView(cut(photo, t), t.size)); } catch (e) { console.error(e); toast.error('辨識失敗，請再試一次。'); } finally { setBusy(false); }
+    try { await show(await readView(cut(photo, t), t.size, cut(photo, t, sharpSide(t.size)))); } catch (e) { console.error(e); toast.error('辨識失敗，請再試一次。'); } finally { setBusy(false); }
   };
   const drop = async (i: number) => {
     const next = views.filter((_, k) => k !== i);
@@ -167,7 +169,7 @@ export default function Identify() {
     <div className="max-w-5xl">
       <h1 className="font-display text-3xl md:text-4xl font-bold text-ink flex items-center gap-2"><ScanSearch size={30} aria-hidden="true" />影像辨識</h1>
       <p className="mt-1 text-[14px] text-slate-500">上傳或拍一張照片，列出最像的蟲種和相似度，再對照圖庫照片和形態特徵。</p>
-      <p className="mt-2 flex items-start gap-1.5 text-[13px] text-slate-500"><ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />照片只在你的裝置上分析，不會上傳。結果供練習參考，不能當作檢驗報告。</p>
+      <p className="mt-2 flex items-start gap-1.5 text-[13px] text-slate-500"><ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />照片預設只在你的裝置上分析，不會上傳。結果不夠確定時，你可以按按鈕，把圈選的那一塊傳給外部 AI 再看一次。結果供練習參考，不能當作檢驗報告。</p>
 
       {loadError && <div role="alert" className="mt-4 card p-4 text-[14px] text-rose-500">{loadError}<button onClick={start} className="btn btn-secondary h-9 ml-3">重試</button></div>}
 
@@ -368,6 +370,7 @@ function Results({ result, views, stage, features, meta, similar, eggs, um, byId
           </li>
         ))}
       </ol></>)}
+      {result.verdict !== 'match' && <SecondOpinion key={views[views.length - 1].sharp} image={views[views.length - 1].sharp} ours={top} noAnswer={result.verdict === 'none' ? '不像寄生蟲' : result.verdict === 'unknown' ? '無法判定' : ''} classes={meta.classes} />}
       {answered && pair.length === 2 && pair[0].cls.species !== pair[1].cls.species && <Link to={`/learn/compare?tool=side&a=${pair[0].cls.species}&b=${pair[1].cls.species}`} className="btn btn-secondary h-11 mt-4"><ArrowLeftRight size={16} />並排比較前兩種</Link>}
       <p className="mt-4 flex items-start gap-1.5 text-[13px] leading-relaxed text-slate-500"><Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />相似度是和其他 {meta.classes.length - 1} 類相比的結果，加總為 100%，不等於答對的機率。</p>
     </section>
