@@ -25,12 +25,14 @@
 
 ## 外部 AI 第二意見（選用）
 
-影像辨識不夠確定時的「請 AI 再看一次」按鈕。在 Vercel 的環境變數設定下面任一把金鑰才會出現；都沒有設定時，按鈕不顯示，其他功能不受影響。
+影像辨識不夠確定時的「再確認一次」按鈕。在 Vercel 的環境變數設定下面這把金鑰才會出現；沒有設定時，按鈕不顯示，其他功能不受影響。
 
 - `IDENTIFY_GEMINI_API_KEY`：Google AI Studio 的金鑰。要用獨立的 Google 專案，額度才不會和 AI 助教的 `GEMINI_API_KEY` 共用。
-- `IDENTIFY_GROQ_API_KEY`：Groq 的金鑰，Google 的額度用完或失敗時接手。
+  目前用的 Gemini 4 Neon 需要開啟付費，請在 AI Studio 設每月花費上限。
 
-模型順序在 `api/_lib/secondOpinion.ts`。每位訪客每分鐘 3 次、每天 15 次，每個網路位址每天 60 次（每份函式各自計算，是近似值）；真正的上限是金鑰的免費額度。
+模型順序在 `api/_lib/secondOpinion.ts`。每位訪客每分鐘 3 次、每天 15 次，每個網路位址每天 60 次（每份函式各自計算，是近似值）；真正的上限是金鑰的花費上限。
+
+流程：外部模型先獨立看圖（`look`）；第一名和網站模型不同時，把兩邊前三名打亂，附上已知照片再比一次（`compare`）；`settle`（`src/lib/identifyScore.ts`）決定最後的一個答案。已知照片在 `public/models/identify/known/`，每張都有來源與公開授權；`known.bin` 是用目前的辨識模型算的向量，**換辨識模型時要一起重算**。
 
 ## 本機執行（選用）
 
@@ -66,7 +68,7 @@ npm test                      # 批改規則、備註格式與影像辨識計分
 | `api/_lib/auth.ts` | 登入驗證與流量限制 |
 | `api/guest-pass.ts`、`api/_lib/guestPass.ts` | 免登入期間發給訪客的通行證 |
 | `src/learn/identify.ts` | 影像辨識：在瀏覽器裡執行模型、找目標（照片預設不上傳） |
-| `api/second-opinion.ts`、`api/_lib/secondOpinion.ts` | 使用者按下按鈕後，把圈選的那一塊傳給外部 AI 再看一次 |
+| `api/second-opinion.ts`、`api/_lib/secondOpinion.ts` | 使用者按下按鈕後，把圈選的那一塊傳給外部 AI，得到一個合併後的答案 |
 | `src/lib/identifyScore.ts` | 影像辨識的排名、門檻與判斷依據規則 |
 | `public/models/identify/` | 辨識模型、參考照片向量、各類測試成績（`meta.json`）與照片授權清單（`credits.csv`） |
 | `tests/` | 批改與影像辨識規則的測試 |

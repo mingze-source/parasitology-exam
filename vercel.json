@@ -18,7 +18,7 @@
       "maxDuration": 30
     },
     "api/second-opinion.ts": {
-      "includeFiles": "{public/models/identify/meta.json,firebase-applet-config.json}",
+      "includeFiles": "{public/models/identify/meta.json,public/models/identify/known/**,firebase-applet-config.json}",
       "maxDuration": 60
     },
     "api/recognize-handwriting.ts": {

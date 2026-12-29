@@ -8,10 +8,10 @@ import { portraitOfClass, portraitSrc } from '../../lib/portraits';
 import { useLearn } from '../../learn/context';
 import type { EggSize } from '../../learn/types';
 import { cut, findField, findTargets, MARGIN, loadIdentifier, readPhoto, sharpSide, shippedPhoto, similarPhotos, wholeView, withoutSurround, type Reading, type Similar } from '../../learn/identify';
-import { askFeatures, average, lengthInField, measured, percent, rank, readFeatures, standsOut, tellApart, withView, type Candidate, type Field, type IdentifyMeta, type Specimen, type Square } from '../../lib/identifyScore';
+import { askFeatures, average, lengthInField, measured, percent, rank, readFeatures, settle, standsOut, tellApart, withView, type Candidate, type Field, type IdentifyMeta, type Specimen, type Square } from '../../lib/identifyScore';
 import { PhotoFramer } from './PhotoFramer';
 import { CameraDialog } from './CameraDialog';
-import { SecondOpinion } from './SecondOpinion';
+import { AskOutside, HowSettled, type Told } from './SecondOpinion';
 import { SecureImage } from './SecureImage';
 import { Sci } from './RichText';
 
@@ -176,7 +176,7 @@ export default function Identify() {
     <div className="max-w-5xl">
       <h1 className="font-display text-3xl md:text-4xl font-bold text-ink flex items-center gap-2"><ScanSearch size={30} aria-hidden="true" />影像辨識</h1>
       <p className="mt-1 text-[14px] text-slate-500">上傳或拍一張照片，列出最像的蟲種和相似度，再對照圖庫照片和形態特徵。</p>
-      <p className="mt-2 flex items-start gap-1.5 text-[13px] text-slate-500"><ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />照片預設只在你的裝置上分析，不會上傳。結果不夠確定時，你可以按按鈕，把圈選的那一塊傳給外部 AI 再看一次。結果供練習參考，不能當作檢驗報告。</p>
+      <p className="mt-2 flex items-start gap-1.5 text-[13px] text-slate-500"><ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />照片預設只在你的裝置上分析，不會上傳。結果不夠確定時，你可以按按鈕，把圈選的那一塊傳給外部 AI 再確認。結果供練習參考，不能當作檢驗報告。</p>
 
       {loadError && <div role="alert" className="mt-4 card p-4 text-[14px] text-rose-500">{loadError}<button onClick={start} className="btn btn-secondary h-9 ml-3">重試</button></div>}
 
@@ -261,7 +261,7 @@ export default function Identify() {
                 <div className="mt-1.5 flex flex-wrap gap-1.5">{[...new Set([...asked, ...features])].map(f => <button key={f} type="button" className="chip" aria-pressed={features.includes(f)} onClick={() => toggle(f)}>{f}</button>)}</div>
               </div>}
             </fieldset>
-          <Results result={result} views={views} stage={stage} features={features} meta={meta} similar={similar} eggs={compare?.eggs || []} um={um > 0 ? um : null} byId={byId} onSpecimen={specimen === null ? setSpecimen : null} onToggle={toggle} />
+          <Results result={result} views={views} stage={stage} features={features} meta={meta} similar={similar} eggs={compare?.eggs || []} um={um > 0 ? um : null} byId={byId} onSpecimen={specimen === null ? setSpecimen : null} onToggle={toggle} specimen={specimen} />
         </div>
       )}
 
@@ -333,27 +333,42 @@ const VERDICT = {
   none: { title: '這不像寄生蟲', tone: 'text-ink' },
 } as const;
 
-function Results({ result, views, stage, features, meta, similar, eggs, um, byId, onSpecimen, onToggle }: { onToggle: (feature: string) => void; onSpecimen: ((v: Specimen | null) => void) | null; result: NonNullable<ReturnType<typeof rank>>; views: View[]; stage: number; features: string[]; meta: IdentifyMeta; similar: { all: Similar[] } | null; eggs: EggSize[]; um: number | null; byId: ReturnType<typeof useLearn>['byId'] }) {
+function Results({ specimen, result, views, stage, features, meta, similar, eggs, um, byId, onSpecimen, onToggle }: { specimen: Specimen | null; onToggle: (feature: string) => void; onSpecimen: ((v: Specimen | null) => void) | null; result: NonNullable<ReturnType<typeof rank>>; views: View[]; stage: number; features: string[]; meta: IdentifyMeta; similar: { all: Similar[] } | null; eggs: EggSize[]; um: number | null; byId: ReturnType<typeof useLearn>['byId'] }) {
   const [open, setOpen] = useState(0);
-  const top = result.candidates;
-  const answered = result.verdict === 'match' || result.verdict === 'likely' || result.verdict === 'candidates';
+  const [told, setTold] = useState<Told | null>(null);
+  const last = views[views.length - 1];
+  // One answer: what the outside model said is folded into the result, for as long as it is about the photo on show.
+  const site = result.candidates.filter(c => c.cls.kind === 'parasite').slice(0, 3).map(c => c.cls.key);
+  const fits = (key: string) => !specimen || !!meta.classes.find(c => c.key === key)?.specimens.includes(specimen);
+  const settled = told && told.image === last.sharp && result.verdict !== 'match' ? settle(site, told, fits) : null;
+  const top = useMemo(() => {
+    if (!settled) return result.candidates;
+    const order = [...new Set([settled.key, ...(told!.parasite ? told!.compared?.ranking ?? told!.first : []).filter(fits), ...site])].slice(0, 3);
+    return order.map(key => { const index = meta.classes.findIndex(c => c.key === key); return result.candidates.find(c => c.index === index) ?? { cls: meta.classes[index], index, similarity: 0 }; });
+  }, [result, told, settled?.key, specimen]);
+  const answered = !!settled || result.verdict === 'match' || result.verdict === 'likely' || result.verdict === 'candidates';
   const named = result.verdict === 'match' || result.verdict === 'likely';
-  const rival = result.verdict === 'likely' ? top.slice(1).find(c => c.cls.kind === 'parasite' && c.similarity >= 0.03) : undefined;
-  useEffect(() => setOpen(answered ? 0 : -1), [result, answered]);
-  const pair = top.filter(c => c.cls.species && c.similarity >= 0.03).slice(0, 2);
+  const rival = settled ? (settled.level === 'both' ? undefined : top[1]) : result.verdict === 'likely' ? top.slice(1).find(c => c.cls.kind === 'parasite' && c.similarity >= 0.03) : undefined;
+  useEffect(() => setOpen(answered ? 0 : -1), [result, answered, settled?.key]);
+  const pair = top.filter(c => c.cls.species && (settled || c.similarity >= 0.03)).slice(0, 2);
   const v = VERDICT[result.verdict];
   return (
     <section aria-live="polite" className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-      <h2 className={`font-display text-2xl font-bold ${v.tone}`}>{v.title}{named && <>{' '}<Name c={top[0]} />（{percent(top[0].similarity)}）</>}{rival && <span className="block text-[17px] text-ink">請和{rival.cls.zh}比較，再決定</span>}</h2>
-      {result.verdict === 'unknown' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">這張照片和圖庫裡的都不夠像。請把目標放大到填滿圓圈、重新對焦，或再加一張。</p>}
-      {result.verdict === 'none' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">{top[0].cls.kind === 'other' ? <>圈到的地方比較像<b className="text-ink">{top[0].cls.zh}</b>（{percent(top[0].similarity)}）。</> : '圈到的地方比較像血球、雜質或其他東西。'}如果你要看的是旁邊的東西，請重新圈選。</p>}
+      {settled ? <>
+        <h2 className={`font-display text-2xl font-bold ${settled.level === 'open' ? 'text-amber-500' : 'text-[var(--learn-key)]'}`}>{settled.level === 'both' ? '最可能是 ' : settled.level === 'checked' ? '可能是 ' : '還不能確定，目前較像 '}<Name c={top[0]} /></h2>
+        <p className="mt-1 text-[14px] leading-relaxed text-slate-500">{settled.level === 'both' ? '把握較高，但仍可能一起看錯，請對照下面的特徵。' : settled.level === 'checked' ? '把握中等，請對照下面的特徵再決定。' : '先不要當成答案。換個焦距或倍率再加一張，或補上檢體和大小，會比較好判斷。'}</p>
+        <HowSettled told={told!} settled={settled} classes={meta.classes} />
+      </> : <h2 className={`font-display text-2xl font-bold ${v.tone}`}>{v.title}{named && <>{' '}<Name c={top[0]} />（{percent(top[0].similarity)}）</>}{rival && <span className="block text-[17px] text-ink">請和{rival.cls.zh}比較，再決定</span>}</h2>}
+      {!settled && result.verdict === 'unknown' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">這張照片和圖庫裡的都不夠像。請把目標放大到填滿圓圈、重新對焦，或再加一張。</p>}
+      {!settled && result.verdict === 'none' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">{top[0].cls.kind === 'other' ? <>圈到的地方比較像<b className="text-ink">{top[0].cls.zh}</b>（{percent(top[0].similarity)}）。</> : '圈到的地方比較像血球、雜質或其他東西。'}如果你要看的是旁邊的東西，請重新圈選。</p>}
       {result.verdict !== 'match' && result.verdict !== 'none' && Math.max(...views.map(v => v.pixels)) < FEW_PIXELS && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">目標在照片裡只有約 {Math.round(Math.max(...views.map(v => v.pixels)))} 像素寬，細節不夠。把手機鏡頭放大 2 到 3 倍，或用原始檔上傳，通常會更準。</p>}
       {result.verdict !== 'match' && result.verdict !== 'none' && onSpecimen && <div className="card mt-3 p-3">
         <p className="mb-2 text-[14px] text-ink">告訴我這是哪一種檢體，可以先排除不會出現的蟲。</p>
         <div role="group" aria-label="這是哪一種檢體" className="flex flex-wrap gap-1.5">{SPECIMENS.filter(s => s.id).map(s => <button key={s.label} type="button" className="chip" onClick={() => onSpecimen(s.id)}>{s.label}</button>)}</div></div>}
-      {result.verdict === 'candidates' && result.group && <p className="mt-1 text-[14px] text-slate-500">以大類來看，比較像{result.group.name}（{percent(result.group.similarity)}）。</p>}
-      {result.wholeWorm && result.verdict === 'candidates' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">整隻蟲體的外形常常很像，只看外觀不容易分到種，所以只列候選。再加一張頭端、尾端或節片的近照，會比較好分。</p>}
-      {result.scarce && result.verdict === 'candidates' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">最接近的是<b className="text-ink">{top[0].cls.zh}</b>，但這一種的訓練照片太少（{top[0].cls.photos} 張），所以只列候選，請對照特徵再確認。</p>}
+      {!settled && result.verdict === 'candidates' && result.group && <p className="mt-1 text-[14px] text-slate-500">以大類來看，比較像{result.group.name}（{percent(result.group.similarity)}）。</p>}
+      {!settled && result.wholeWorm && result.verdict === 'candidates' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">整隻蟲體的外形常常很像，只看外觀不容易分到種，所以只列候選。再加一張頭端、尾端或節片的近照，會比較好分。</p>}
+      {!settled && result.scarce && result.verdict === 'candidates' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">最接近的是<b className="text-ink">{top[0].cls.zh}</b>，但這一種的訓練照片太少（{top[0].cls.photos} 張），所以只列候選，請對照特徵再確認。</p>}
+      {result.verdict !== 'match' && !settled && <AskOutside key={last.sharp} image={last.sharp} ours={site} reading={last} onTold={setTold} />}
       {stage >= 0 && answered && top[0].cls.kind === 'parasite' && <p className="mt-1 text-[14px] text-slate-500">看起來是{meta.stages[stage]}。</p>}
       {rival && <Versus a={top[0]} b={rival} stage={stage} features={features} onToggle={onToggle} />}
       {React.createElement(answered ? 'div' : 'details', { className: 'mt-4' }, <>
@@ -365,21 +380,20 @@ function Results({ result, views, stage, features, meta, similar, eggs, um, byId
               {portraitOfClass(c.cls) && <img src={portraitSrc(portraitOfClass(c.cls)!.id)} alt="" draggable={false} className="h-16 w-16 shrink-0 object-contain" />}
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className="text-[17px] font-bold text-ink"><Name c={c} />（{percent(c.similarity)}）</span>
+                  <span className="text-[17px] font-bold text-ink"><Name c={c} />{!settled && <>（{percent(c.similarity)}）</>}</span>
                   <span className="shrink-0 text-[12.5px] text-slate-500">{c.cls.group}</span>
                 </span>
                 {c.cls.latin && <i className="sci block text-[13.5px] text-slate-500">{c.cls.latin}</i>}
-                <span aria-hidden="true" className="mt-2 block h-2 overflow-hidden rounded-full bg-[var(--ui-surface-3)]"><span className="block h-full rounded-full bg-[var(--ui-accent)]" style={{ width: `${Math.max(1, c.similarity * 100)}%` }} /></span>
+                {!settled && <span aria-hidden="true" className="mt-2 block h-2 overflow-hidden rounded-full bg-[var(--ui-surface-3)]"><span className="block h-full rounded-full bg-[var(--ui-accent)]" style={{ width: `${Math.max(1, c.similarity * 100)}%` }} /></span>}
               </span>
               <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-slate-500 transition-transform ${open === i ? 'rotate-180' : ''}`} />
             </button>
-            {open === i && <Detail c={c} stage={stage} rival={top.find(o => o !== c && o.cls.kind === 'parasite' && o.similarity >= 0.03)} views={views} meta={meta} features={features} similar={similar} eggs={eggs} um={um} hasPage={!!c.cls.species && byId.has(c.cls.species)} />}
+            {open === i && <Detail c={c} stage={stage} rival={top.find(o => o !== c && o.cls.kind === 'parasite' && (settled || o.similarity >= 0.03))} views={views} meta={meta} features={features} similar={similar} eggs={eggs} um={um} hasPage={!!c.cls.species && byId.has(c.cls.species)} />}
           </li>
         ))}
       </ol></>)}
-      {result.verdict !== 'match' && <SecondOpinion key={views[views.length - 1].sharp} image={views[views.length - 1].sharp} ours={top} noAnswer={result.verdict === 'none' ? '不像寄生蟲' : result.verdict === 'unknown' ? '無法判定' : ''} classes={meta.classes} />}
       {answered && pair.length === 2 && pair[0].cls.species !== pair[1].cls.species && <Link to={`/learn/compare?tool=side&a=${pair[0].cls.species}&b=${pair[1].cls.species}`} className="btn btn-secondary h-11 mt-4"><ArrowLeftRight size={16} />並排比較前兩種</Link>}
-      <p className="mt-4 flex items-start gap-1.5 text-[13px] leading-relaxed text-slate-500"><Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />相似度是和其他 {meta.classes.length - 1} 類相比的結果，加總為 100%，不等於答對的機率。</p>
+      {!settled && <p className="mt-4 flex items-start gap-1.5 text-[13px] leading-relaxed text-slate-500"><Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />相似度是和其他 {meta.classes.length - 1} 類相比的結果，加總為 100%，不等於答對的機率。</p>}
     </section>
   );
 }
@@ -419,11 +433,11 @@ function Detail({ c, stage, rival, views, meta, features, similar, eggs, um, has
       {c.cls.kind === 'parasite' && <div className="mb-4">
         <h3 className="text-[14px] font-bold text-ink">判斷依據</h3>
         <div className="mt-2 flex gap-4">
-          <figure className="w-28 shrink-0 sm:w-32"><LookedAt view={last} cls={c.index} count={meta.classes.length} /><figcaption className="mt-1 text-[12px] text-slate-500">亮的地方是系統主要看的位置</figcaption></figure>
+          <figure className="w-28 shrink-0 sm:w-32"><LookedAt view={last} cls={c.index} count={meta.classes.length} /><figcaption className="mt-1 text-[12px] text-slate-500">亮的地方是網站模型主要看的位置</figcaption></figure>
           <div className="min-w-0 flex-1 text-[14px] leading-relaxed">
             {read.seen.length > 0 ? <><p className="text-ink">在照片裡判讀到：</p>
               <ul className="mt-1 flex flex-col gap-0.5">{read.seen.map(f => <li key={f} className="flex gap-1.5 text-ink"><Check size={16} className="mt-1 shrink-0 text-[var(--learn-key)]" aria-hidden="true" />{f}</li>)}</ul></>
-              : <p className="text-ink">沒有判讀到明確的特徵，主要是整體外觀和圖庫照片相似，請自己核對。</p>}
+              : <p className="text-ink">{c.similarity < 0.1 ? '網站模型沒有判讀到支持這一種的特徵，請自己核對。' : '沒有判讀到明確的特徵，主要是整體外觀和圖庫照片相似，請自己核對。'}</p>}
             {rival && apart.length > 0 && <p className="mt-2 text-slate-500">和{rival.cls.zh}的差別：{apart.slice(0, 3).join('、')}。</p>}
             {read.unclear.length > 0 && <p className="mt-2 text-slate-500">請自己確認：{read.unclear.slice(0, 5).join('、')}。</p>}
           </div>

@@ -266,6 +266,28 @@ export function cut(photo: HTMLCanvasElement, s: Square, out = 448): HTMLCanvasE
   return c;
 }
 
+/** A photo of a known species with an open licence, which may be shown next to the person's own and passed on for comparison. */
+export interface Known { key: string; id: string; credit: string; page: string; cosine: number }
+export const knownPhoto = (id: string) => `${BASE}known/${id}.jpg`;
+let known: Promise<{ rows: [string, string, string, string][]; vectors: Int8Array }> | null = null;
+/** For each of these classes, up to three known photos closest to this one, from different sources where possible. */
+export async function knownPhotos(reading: Reading, keys: string[]): Promise<Map<string, Known[]>> {
+  const { meta } = await loadIdentifier(), v = `?v=${encodeURIComponent(meta.version)}`;
+  known ??= Promise.all([fetch(`${BASE}known/known.json${v}`).then(r => { if (!r.ok) throw new Error('已知照片讀取失敗。'); return r.json(); }), download(`${BASE}known/known.bin${v}`)]).then(([rows, b]) => ({ rows, vectors: new Int8Array(b) }));
+  known.catch(() => { known = null; });
+  const { rows, vectors } = await known, dim = reading.embedding.length, qn = Math.hypot(...reading.embedding) || 1;
+  return new Map(keys.map(key => {
+    const list = rows.flatMap(([k, id, credit, page], n) => {
+      if (k !== key) return [];
+      let dot = 0, len = 0;
+      for (let i = 0, at = n * dim; i < dim; i++, at++) { dot += reading.embedding[i] * vectors[at]; len += vectors[at] ** 2; }
+      return [{ key, id, credit, page, cosine: dot / (qn * Math.sqrt(len) || 1) }];
+    }).sort((a, b) => b.cosine - a.cosine);
+    const apart = list.filter((k, i) => list.findIndex(o => o.page === k.page) === i);
+    return [key, apart.slice(0, 3)];
+  }));
+}
+
 /** Library photos closest to this one, best first. */
 export async function similarPhotos(readings: Reading[]): Promise<{ all: Similar[]; best: number }> {
   const { refs, vectors, dim } = await loadIdentifier();

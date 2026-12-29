@@ -337,10 +337,27 @@ export function lengthInField(size: number, field: Pick<Field, 'radius'>, object
 /** Whether the first target stands out enough to be read without asking which one is meant. */
 export const standsOut = (list: { rank: number }[]) => list.length > 0 && list[0].rank >= 0.45 && (list.length < 2 || list[1].rank < list[0].rank * 0.6);
 
-/** How two answers relate. Each list is best first; an empty list means no answer. `shared`: the best name both have, by joint rank. */
-export function compareOpinions(ours: string[], theirs: string[]): { kind: 'same' | 'overlap' | 'differ' | 'only-theirs' | 'none'; shared: string | null } {
-  if (!theirs.length) return { kind: 'none', shared: null };
-  if (!ours.length) return { kind: 'only-theirs', shared: null };
-  const both = ours.filter(k => theirs.includes(k)).sort((a, b) => ours.indexOf(a) + theirs.indexOf(a) - ours.indexOf(b) - theirs.indexOf(b));
-  return { kind: ours[0] === theirs[0] ? 'same' : both.length ? 'overlap' : 'differ', shared: both[0] ?? null };
+/** From this share on, the outside model's own estimate counts as fairly sure. */
+export const FAIRLY_SURE = 75;
+/** What the outside model said: its names without a hint, and how it ranked both sides' names when the two disagreed. */
+export interface Opinion { parasite: boolean; first: string[]; compared: { ranking: string[]; sure: number } | null }
+/** `both`: the two agree by themselves. `checked`: they differed, and one name held up against known photos. `open`: no name is good enough to be given as the answer. */
+export interface Settled { key: string; level: 'both' | 'checked' | 'open'; from: 'site' | 'outside' | 'both' }
+
+/** The names to weigh against each other when the two disagree, taken in turn from both sides; empty when there is nothing to weigh. */
+export function toCompare(ours: string[], opinion: Pick<Opinion, 'parasite' | 'first'>): string[] {
+  if (!ours.length || !opinion.first.length || (opinion.parasite && ours[0] === opinion.first[0])) return [];
+  return [...new Set([0, 1, 2].flatMap(i => [ours[i], opinion.first[i]]).filter(Boolean))];
+}
+
+/** One answer out of two. `ours`: the site's parasite names, best first. `fits`: whether a name goes with the specimen the person chose. */
+export function settle(ours: string[], opinion: Opinion, fits: (key: string) => boolean = () => true): Settled | null {
+  // What it lists after saying that it sees no parasite is a forced guess.
+  const ranking = opinion.parasite ? (opinion.compared?.ranking ?? opinion.first).filter(fits) : [];
+  const key = ranking[0] ?? ours[0];
+  if (!key) return null;
+  const from = !opinion.first.includes(key) ? 'site' : ours.includes(key) ? 'both' : 'outside';
+  if (!ranking.length) return { key, level: 'open', from };
+  if (!opinion.compared) return { key, level: key === ours[0] && key === opinion.first[0] ? 'both' : 'open', from };
+  return { key, level: key === opinion.compared.ranking[0] && opinion.compared.sure >= FAIRLY_SURE ? 'checked' : 'open', from };
 }
