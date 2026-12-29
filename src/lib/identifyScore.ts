@@ -178,6 +178,16 @@ export function centreOf(cells: ArrayLike<number>, cls: number, count: number): 
 }
 
 /** "87%", "<1%"; never shows 100% because the model is never certain. */
+/**
+ * What a target is, judged together with the view it lies in. A frame found by the program often holds only part of a worm,
+ * so half the say goes to the whole view. A sure name stands by itself, unless the whole view has other ideas altogether.
+ */
+export function withView(target: number[], view: number[], sure: number): number[] {
+  const best = target.indexOf(Math.max(...target));
+  if (target[best] >= sure && view.filter(v => v > view[best]).length < 3) return target;
+  return average([target, view]);
+}
+
 export function percent(v: number): string {
   if (v < 0.01) return '<1%';
   return `${Math.min(99, Math.round(v * 100))}%`;
@@ -229,6 +239,88 @@ function through(a: { x: number; y: number }, b: { x: number; y: number }, c: { 
   const s = (p: { x: number; y: number }) => p.x * p.x + p.y * p.y;
   const x = (s(a) * (b.y - c.y) + s(b) * (c.y - a.y) + s(c) * (a.y - b.y)) / d, y = (s(a) * (c.x - b.x) + s(b) * (a.x - c.x) + s(c) * (b.x - a.x)) / d;
   return { x, y, radius: Math.hypot(a.x - x, a.y - y) };
+}
+
+/** `keep`: 1 inside the bright field, 0 in the black surround, one value per pixel. `box`: the field's extent in pixels. */
+export interface Surround { keep: Uint8Array; box: { left: number; top: number; right: number; bottom: number }; background: [number, number, number] }
+
+/**
+ * Narrows `outside` to what lies beyond the hull of the largest bright part. The field is round, so a dark worm that
+ * touches its black edge is still inside the hull, and stray light beyond the eyepiece is not.
+ */
+function wholeField(outside: Uint8Array, width: number, height: number): void {
+  const seen = Uint8Array.from(outside);
+  let field: number[] = [];
+  for (let start = 0; start < seen.length; start++) {
+    if (seen[start]) continue;
+    const part = [start];
+    seen[start] = 1;
+    for (let n = 0; n < part.length; n++) {
+      const x = part[n] % width, i = part[n];
+      for (const j of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
+        if (j >= 0 && j < seen.length && !seen[j]) { seen[j] = 1; part.push(j); }
+      }
+    }
+    if (part.length > field.length) field = part;
+  }
+  const points = field.map(i => [i % width, Math.floor(i / width)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const side = (a: number[], b: number[], c: number[]) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const half = (list: number[][]) => {
+    const line: number[][] = [];
+    for (const p of list) {
+      while (line.length > 1 && side(line[line.length - 2], line[line.length - 1], p) <= 0) line.pop();
+      line.push(p);
+    }
+    return line.slice(0, -1);
+  };
+  const hull = [...half(points), ...half([...points].reverse())];
+  if (hull.length < 3) return;
+  for (let i = 0; i < outside.length; i++) {
+    const p = [i % width, Math.floor(i / width)];
+    outside[i] = hull.every((a, n) => side(a, hull[(n + 1) % hull.length], p) >= 0) ? 0 : 1;
+  }
+}
+
+/**
+ * The black surround an eyepiece leaves around the picture: dark pixels connected to the border. Null when there is hardly
+ * any, or when nearly everything is dark. `rgb` holds a small copy of the picture, about 100 pixels wide.
+ */
+export function blackSurround(rgb: ArrayLike<number>, width: number, height: number): Surround | null {
+  const count = width * height;
+  const light = Float32Array.from({ length: count }, (_, i) => Math.max(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]));
+  const limit = Math.max(32, Float32Array.from(light).sort()[Math.floor((count - 1) * 0.9)] * 0.3);
+  const outside = new Uint8Array(count), queue: number[] = [];
+  const reach = (x: number, y: number) => {
+    const i = y * width + x;
+    if (x >= 0 && x < width && y >= 0 && y < height && !outside[i] && light[i] <= limit) { outside[i] = 1; queue.push(i); }
+  };
+  for (let x = 0; x < width; x++) { reach(x, 0); reach(x, height - 1); }
+  for (let y = 0; y < height; y++) { reach(0, y); reach(width - 1, y); }
+  for (let n = 0; n < queue.length; n++) {
+    const x = queue[n] % width, y = Math.floor(queue[n] / width);
+    reach(x + 1, y); reach(x - 1, y); reach(x, y + 1); reach(x, y - 1);
+  }
+  if (queue.length < count * 0.04 || queue.length > count * 0.93) return null;
+  wholeField(outside, width, height);
+  const filled = (length: number, at: (n: number, k: number) => number, across: number) =>
+    Array.from({ length }, (_, n) => n).filter(n => { let k = 0; for (let j = 0; j < across; j++) k += 1 - outside[at(n, j)]; return k > 2; });
+  const rows = filled(height, (y, x) => y * width + x, width), cols = filled(width, (x, y) => y * width + x, height);
+  if (!rows.length || !cols.length) return null;
+  // The rim of the field is blurred and dim: leave out two more pixels.
+  const keep = new Uint8Array(count), inside: number[] = [];
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    let clear = true;
+    for (let dy = -2; dy <= 2 && clear; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const u = x + dx, v = y + dy;
+      if (u >= 0 && u < width && v >= 0 && v < height && outside[v * width + u]) { clear = false; break; }
+    }
+    if (clear) { keep[y * width + x] = 1; inside.push(y * width + x); }
+  }
+  if (inside.length < 20) return null;
+  const middle = (l: number[]) => l.sort((a, b) => a - b)[Math.floor(l.length / 2)];
+  const bright = inside.sort((a, b) => light[a] - light[b]).slice(Math.floor(inside.length * 0.55));
+  const background = [0, 1, 2].map(c => middle(bright.map(i => rgb[i * 3 + c]))) as [number, number, number];
+  return { keep, box: { left: cols[0], top: rows[0], right: cols[cols.length - 1] + 1, bottom: rows[rows.length - 1] + 1 }, background };
 }
 
 /** Diameter of the field in mm on a 1× objective, printed on most teaching eyepieces as 10×/20. */
