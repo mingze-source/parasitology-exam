@@ -1,11 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
-import { firstAnswer, MODELS, namesKnown, NoAllowance, promptFor, readComparison, readOpinion, usable, weigh, type Opinion } from '../api/_lib/secondOpinion'
+import { firstAnswer, MODELS, namesKnown, NoAllowance, promptFor, readOpinion, usable, type Opinion } from '../api/_lib/secondOpinion'
 import { newPass } from '../api/_lib/guestPass'
 import { OPEN_ACCESS } from '../api/_lib/openAccess'
 import handler from '../api/second-opinion'
-import { settle, toCompare } from '../src/lib/identifyScore'
+import { KEEP_OWN, settle } from '../src/lib/identifyScore'
 
 const list = namesKnown()
 const good = (over = {}) => JSON.stringify({ parasite: true, candidates: ['鞭蟲', '鉤蟲', '蟯蟲'], seen: '兩端有塞', ...over })
@@ -66,34 +65,11 @@ test('the endpoint needs a pass, a JPEG and a key of its own', async () => {
   for (const image of ['', 'data:image/png;base64,iVBORw0KGgo=', 'https://example.org/a.jpg']) assert.equal((await call({ headers: pass, body: { image } })).status, 400)
 })
 
-test('a photo can be weighed against known photos of the right species only', () => {
-  const known: string[][] = JSON.parse(fs.readFileSync('public/models/identify/known/known.json', 'utf8'))
-  assert.ok(known.length > 400)
-  for (const [key, id, credit, page] of known) {
-    assert.ok(list.some(c => c.key === key), key); assert.ok(fs.existsSync(`public/models/identify/known/${id}.jpg`), id)
-    assert.ok(credit.includes(' · ') && page.startsWith('http'), id); assert.doesNotMatch(credit, /疾病管制署|疾管署/)
-  }
-  const meta = JSON.parse(fs.readFileSync('public/models/identify/meta.json', 'utf8')), refs = JSON.parse(fs.readFileSync('public/models/identify/refs.json', 'utf8'))
-  assert.ok(meta.version) // the vectors must have the length of those shipped with the model
-  assert.equal(fs.statSync('public/models/identify/known/known.bin').size / known.length, fs.statSync('public/models/identify/refs.bin').size / refs.cls.length)
-  const [a, b] = [known[0], known.find(k => k[0] !== known[0][0])!]
-  const w = weigh([{ key: a[0], photos: [a[1], b[1], '../meta'] }, { key: b[0], photos: [] }, { key: a[0], photos: [] }, { key: '沒有這種', photos: [] }], () => 0.99)
-  assert.deepEqual(w.map(c => [c.key, c.photos.length]), [[a[0], 1], [b[0], 0]])
-  assert.ok(w[0].features.includes('：'))
-})
-
-test('a comparison is read by its letters', () => {
-  const three = list.slice(0, 3)
-  const r = readComparison(JSON.stringify({ checks: [], ranking: ['候選 B', 'A', 'Z'], sure: 140, seen: '有蓋' }), three)
-  assert.deepEqual(r, { ranking: [three[1].key, three[0].key, three[2].key], sure: 100, seen: '有蓋' })
-  assert.throws(() => readComparison('{"ranking":[]}', three))
-})
-
 test('one visitor cannot use up the allowance', async () => {
   if (!OPEN_ACCESS) return
   const real = globalThis.fetch
   process.env.IDENTIFY_GEMINI_API_KEY = 'x'
-  let reply = good()
+  const reply = good()
   globalThis.fetch = (async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: reply }] } }] }), { headers: { 'Content-Type': 'application/json' } })) as any
   try {
     const headers = { cookie: cookie() }, got = []
@@ -101,24 +77,18 @@ test('one visitor cannot use up the allowance', async () => {
     assert.deepEqual(got.map(g => g.status), [200, 200, 200, 429])
     assert.equal(got[0].body.company, 'Google')
     assert.equal(got[0].body.candidates[0].zh, '鞭蟲')
-    reply = JSON.stringify({ checks: [], ranking: ['B', 'A'], sure: 80, seen: '兩端有塞' })
-    const both = await call({ headers, body: { image: photo, compare: list.slice(0, 2).map(c => ({ key: c.key, photos: [] })) } })
-    assert.equal(both.status, 200) // counted apart from the first look
-    assert.deepEqual([...both.body.ranking].sort(), list.slice(0, 2).map(c => c.key).sort())
-    assert.equal((await call({ headers, body: { image: photo, compare: [{ key: 'x' }] } })).status, 400)
   } finally { globalThis.fetch = real; delete process.env.IDENTIFY_GEMINI_API_KEY }
 })
 
 test('two answers become one', () => {
-  const o = (first: string[], ranking?: string[], sure = 90, parasite = true) => ({ parasite, first, compared: ranking ? { ranking, sure } : null })
-  assert.deepEqual(toCompare(['a', 'b', 'c'], o(['a', 'd', 'e'])), []) // agreed, nothing to weigh
-  assert.deepEqual(toCompare(['a', 'b', 'c'], o(['d', 'a', 'e'])), ['a', 'd', 'b', 'c', 'e'])
-  assert.deepEqual(toCompare(['a'], o(['a', 'b', 'c'], undefined, 0, false)), ['a', 'b', 'c'])
-  assert.deepEqual(settle(['a', 'b'], o(['a', 'd'])), { key: 'a', level: 'both', from: 'both' })
-  assert.deepEqual(settle(['a', 'b'], o(['d', 'b'], ['d', 'a', 'b'])), { key: 'd', level: 'checked', from: 'outside' })
-  assert.deepEqual(settle(['a', 'b'], o(['d', 'b'], ['a', 'd', 'b'])), { key: 'a', level: 'checked', from: 'site' })
-  assert.equal(settle(['a', 'b'], o(['d', 'b'], ['d', 'a', 'b'], 60))!.level, 'open')
-  assert.deepEqual(settle(['a', 'b'], o(['d', 'b'], ['d', 'a', 'b']), k => k !== 'd'), { key: 'a', level: 'open', from: 'site' }) // contradicts the specimen
-  assert.deepEqual(settle(['a'], o(['b', 'c'], undefined, 0, false)), { key: 'a', level: 'open', from: 'site' })
-  assert.equal(settle([], o([])), null)
+  const o = (first: string[], parasite = true) => ({ parasite, first }), sure = KEEP_OWN, unsure = KEEP_OWN - 0.01
+  assert.deepEqual(settle(['a', 'b', 'c'], unsure, o(['a', 'd', 'e'])), { key: 'a', level: 'both', ranking: ['a', 'd', 'e'] })
+  assert.deepEqual(settle(['a', 'b', 'c'], sure, o(['d', 'a', 'e'])), { key: 'a', level: 'listed', ranking: ['a', 'd', 'b'] })
+  assert.deepEqual(settle(['a', 'b', 'c'], sure, o(['d', 'e', 'f'])), { key: 'a', level: 'open', ranking: ['a', 'd', 'b'] })
+  assert.deepEqual(settle(['a', 'b', 'c'], unsure, o(['b', 'd', 'e'])), { key: 'b', level: 'listed', ranking: ['b', 'a', 'd'] })
+  assert.deepEqual(settle(['a', 'b', 'c'], unsure, o(['d', 'e', 'f'])), { key: 'd', level: 'open', ranking: ['d', 'a', 'e'] })
+  assert.equal(settle(['a', 'b'], unsure, o(['d', 'b', 'e']), k => k !== 'd')!.key, 'b') // contradicts the specimen
+  assert.deepEqual(settle(['a'], unsure, o(['b', 'c', 'd'], false)), { key: 'a', level: 'open', ranking: ['a'] })
+  assert.equal(settle([], 0, o(['b', 'c', 'd']))!.key, 'b')
+  assert.equal(settle([], 0, o([])), null)
 })

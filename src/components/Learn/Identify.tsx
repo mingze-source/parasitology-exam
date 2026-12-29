@@ -340,11 +340,10 @@ function Results({ specimen, result, views, stage, features, meta, similar, eggs
   // One answer: what the outside model said is folded into the result, for as long as it is about the photo on show.
   const site = result.candidates.filter(c => c.cls.kind === 'parasite').slice(0, 3).map(c => c.cls.key);
   const fits = (key: string) => !specimen || !!meta.classes.find(c => c.key === key)?.specimens.includes(specimen);
-  const settled = told && told.image === last.sharp && result.verdict !== 'match' ? settle(site, told, fits) : null;
+  const settled = told && told.image === last.sharp && result.verdict !== 'match' ? settle(site, result.candidates.find(c => c.cls.kind === 'parasite')?.similarity ?? 0, told, fits) : null;
   const top = useMemo(() => {
     if (!settled) return result.candidates;
-    const order = [...new Set([settled.key, ...(told!.parasite ? told!.compared?.ranking ?? told!.first : []).filter(fits), ...site])].slice(0, 3);
-    return order.map(key => { const index = meta.classes.findIndex(c => c.key === key); return result.candidates.find(c => c.index === index) ?? { cls: meta.classes[index], index, similarity: 0 }; });
+    return settled.ranking.map(key => { const index = meta.classes.findIndex(c => c.key === key); return result.candidates.find(c => c.index === index) ?? { cls: meta.classes[index], index, similarity: 0 }; });
   }, [result, told, settled?.key, specimen]);
   const answered = !!settled || result.verdict === 'match' || result.verdict === 'likely' || result.verdict === 'candidates';
   const named = result.verdict === 'match' || result.verdict === 'likely';
@@ -355,8 +354,8 @@ function Results({ specimen, result, views, stage, features, meta, similar, eggs
   return (
     <section aria-live="polite" className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
       {settled ? <>
-        <h2 className={`font-display text-2xl font-bold ${settled.level === 'open' ? 'text-amber-500' : 'text-[var(--learn-key)]'}`}>{settled.level === 'both' ? '最可能是 ' : settled.level === 'checked' ? '可能是 ' : '還不能確定，目前較像 '}<Name c={top[0]} /></h2>
-        <p className="mt-1 text-[14px] leading-relaxed text-slate-500">{settled.level === 'both' ? '把握較高，但仍可能一起看錯，請對照下面的特徵。' : settled.level === 'checked' ? '把握中等，請對照下面的特徵再決定。' : '先不要當成答案。換個焦距或倍率再加一張，或補上檢體和大小，會比較好判斷。'}</p>
+        <h2 className={`font-display text-2xl font-bold ${settled.level === 'open' ? 'text-amber-500' : 'text-[var(--learn-key)]'}`}>{settled.level === 'both' ? '最可能是 ' : settled.level === 'listed' ? '可能是 ' : '還不能確定，目前較像 '}<Name c={top[0]} /></h2>
+        <p className="mt-1 text-[14px] leading-relaxed text-slate-500">{settled.level === 'both' ? '把握較高，但仍可能一起看錯，請對照下面的特徵。' : settled.level === 'listed' ? '把握中等，請對照下面的特徵再決定。' : '先不要當成答案。換個焦距或倍率再加一張，或補上檢體和大小，會比較好判斷。'}</p>
         <HowSettled told={told!} settled={settled} classes={meta.classes} />
       </> : <h2 className={`font-display text-2xl font-bold ${v.tone}`}>{v.title}{named && <>{' '}<Name c={top[0]} />（{percent(top[0].similarity)}）</>}{rival && <span className="block text-[17px] text-ink">請和{rival.cls.zh}比較，再決定</span>}</h2>}
       {!settled && result.verdict === 'unknown' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">這張照片和圖庫裡的都不夠像。請把目標放大到填滿圓圈、重新對焦，或再加一張。</p>}
@@ -368,7 +367,7 @@ function Results({ specimen, result, views, stage, features, meta, similar, eggs
       {!settled && result.verdict === 'candidates' && result.group && <p className="mt-1 text-[14px] text-slate-500">以大類來看，比較像{result.group.name}（{percent(result.group.similarity)}）。</p>}
       {!settled && result.wholeWorm && result.verdict === 'candidates' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">整隻蟲體的外形常常很像，只看外觀不容易分到種，所以只列候選。再加一張頭端、尾端或節片的近照，會比較好分。</p>}
       {!settled && result.scarce && result.verdict === 'candidates' && <p className="mt-1 text-[14px] leading-relaxed text-slate-500">最接近的是<b className="text-ink">{top[0].cls.zh}</b>，但這一種的訓練照片太少（{top[0].cls.photos} 張），所以只列候選，請對照特徵再確認。</p>}
-      {result.verdict !== 'match' && !settled && <AskOutside key={last.sharp} image={last.sharp} ours={site} reading={last} onTold={setTold} />}
+      {result.verdict !== 'match' && !settled && <AskOutside key={last.sharp} image={last.sharp} ours={site} onTold={setTold} />}
       {stage >= 0 && answered && top[0].cls.kind === 'parasite' && <p className="mt-1 text-[14px] text-slate-500">看起來是{meta.stages[stage]}。</p>}
       {rival && <Versus a={top[0]} b={rival} stage={stage} features={features} onToggle={onToggle} />}
       {React.createElement(answered ? 'div' : 'details', { className: 'mt-4' }, <>

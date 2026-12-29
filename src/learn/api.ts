@@ -181,10 +181,6 @@ export interface SecondOpinionReply { parasite: boolean; candidates: { key: stri
 /** Who would receive a photo; empty when the feature is off. */
 export const secondOpinionFrom = (): Promise<string[]> => fetchWithAuth('/api/second-opinion').then(r => r.json()).then(d => d.companies || []);
 /** Sends the circled part of a photo to an outside AI. Call only when the person has pressed the button. */
-export const askSecondOpinion = (image: string): Promise<SecondOpinionReply> => postPhoto({ image });
-export interface ComparisonReply { ranking: string[]; sure: number; seen: string; model: string; company: string }
-/** Has the same photo weighed against a few names, each with the ids of known photos. */
-export const compareSecondOpinion = (image: string, compare: { key: string; photos: string[] }[]): Promise<ComparisonReply> => postPhoto({ image, compare });
-const postPhoto = (body: object) => fetchWithAuth('/api/second-opinion', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+export const askSecondOpinion = (image: string): Promise<SecondOpinionReply> => fetchWithAuth('/api/second-opinion', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }),
 }).then(r => r.json());
