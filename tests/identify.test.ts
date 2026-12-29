@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { askFeatures, average, boxesFrom, centreOf, fieldCircle, lengthInField, measured, peaks, readFeatures, percent, rank, lengthWeight, softmax, standsOut, tellApart, type IdentifyClass, type IdentifyMeta } from '../src/lib/identifyScore.ts';
+import { askFeatures, average, blackSurround, boxesFrom, centreOf, fieldCircle, lengthInField, measured, peaks, readFeatures, percent, rank, lengthWeight, softmax, standsOut, tellApart, type IdentifyClass, type IdentifyMeta, withView } from '../src/lib/identifyScore.ts';
 
 const cls = (key: string, over: Partial<IdentifyClass> = {}): IdentifyClass => ({
   key, zh: key, latin: '', species: key, group: '線蟲', kind: 'parasite', specimens: ['stool'], spans: [], features: [], byStage: [], photos: 50, tested: 10, top1: 9, top3: 10, ...over,
@@ -190,6 +190,29 @@ test('photos without an eyepiece edge have no field', () => {
   assert.equal(fieldCircle(scene(200, 200, x => x > 60), 200, 200), null);
 });
 
+const picture = (w: number, h: number, colour: (x: number, y: number) => [number, number, number]) => Array.from({ length: w * h }, (_, i) => colour(i % w, Math.floor(i / w))).flat();
+
+test('the black surround of an eyepiece is told from the field', () => {
+  const s = blackSurround(picture(96, 96, (x, y) => Math.hypot(x - 50, y - 46) < 36 ? (Math.hypot(x - 50, y - 46) < 8 ? [20, 10, 30] : [230, 210, 200]) : [6, 5, 4]), 96, 96);
+  assert.ok(s && Math.abs(s.box.left - 14) <= 2 && Math.abs(s.box.right - 86) <= 2 && Math.abs(s.box.top - 10) <= 2 && Math.abs(s.box.bottom - 82) <= 2, JSON.stringify(s?.box));
+  assert.deepEqual(s.background, [230, 210, 200]);
+  assert.equal(s.keep[0], 0);
+  assert.equal(s.keep[46 * 96 + 50], 1, 'a dark worm inside the field stays');
+});
+
+test('a dark worm that reaches the black edge is not cut out of the field', () => {
+  const s = blackSurround(picture(96, 96, (x, y) => Math.hypot(x - 48, y - 48) < 40 && !(Math.abs(y - 48) < 7 && x > 20) ? [230, 210, 200] : [6, 5, 4]), 96, 96);
+  assert.ok(s);
+  assert.equal(s.keep[48 * 96 + 60], 1, 'the worm');
+  assert.equal(s.keep[0], 0, 'the surround');
+});
+
+test('pictures without a black surround are left alone', () => {
+  assert.equal(blackSurround(picture(96, 96, () => [200, 200, 200]), 96, 96), null);
+  assert.equal(blackSurround(picture(96, 96, (x, y) => Math.hypot(x - 48, y - 48) < 20 ? [10, 10, 10] : [200, 200, 200]), 96, 96), null, 'dark target in the middle');
+  assert.equal(blackSurround(picture(96, 96, () => [5, 5, 5]), 96, 96), null);
+});
+
 test('length range follows from the field and the objective', () => {
   assert.deepEqual(lengthInField(50, { radius: 500 }, 100).map(Math.round), [5, 12]);
   assert.deepEqual(lengthInField(50, { radius: 500 }, 40).map(Math.round), [11, 29]);
@@ -199,4 +222,11 @@ test('a target is read without asking only when it stands out', () => {
   assert.ok(standsOut([{ rank: 0.8 }, { rank: 0.2 }]));
   assert.ok(!standsOut([{ rank: 0.8 }, { rank: 0.7 }]));
   assert.ok(!standsOut([{ rank: 0.3 }]) && !standsOut([]));
+});
+
+test('框到的目標沒把握時，會和整個視野一起判斷', () => {
+  assert.deepEqual(withView([0.5, 0.4, 0.1], [0, 0.8, 0.2], 0.82).map(v => +v.toFixed(2)), [0.25, 0.6, 0.15]);
+  const sure = [0.9, 0.05, 0.03, 0.02];
+  assert.equal(withView(sure, [0.2, 0.5, 0.2, 0.1], 0.82), sure); // the view does not disagree: the sure name stands
+  assert.notEqual(withView(sure, [0.01, 0.4, 0.3, 0.29], 0.82), sure); // the view sees something else altogether
 });

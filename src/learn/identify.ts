@@ -1,6 +1,6 @@
 // Runs the identification model in the browser. Photos never leave the device.
 import type { WorkerReply } from './identify.worker';
-import { average, boxesFrom, centreOf, distinct, fieldCircle, peaks, softmax, type Field, type IdentifyMeta, type Square } from '../lib/identifyScore';
+import { average, blackSurround, boxesFrom, centreOf, distinct, fieldCircle, peaks, softmax, type Field, type IdentifyMeta, type Square } from '../lib/identifyScore';
 
 const BASE = `${import.meta.env.BASE_URL}models/identify/`;
 /** `file` is a library photo served by /api/learn, or `ref/…` for one shipped with the model; empty when it cannot be shown. */
@@ -118,6 +118,31 @@ export async function readPhoto(crop: HTMLCanvasElement): Promise<Reading> {
   return { probs: average(probs), stage: average(stages), attr: average(attrs), cells, embedding };
 }
 
+/**
+ * The crop without the black surround of an eyepiece: cut to the bright field, with the corners in the field's own
+ * background colour. The model takes a black surround for part of the picture. Other crops come back unchanged.
+ */
+export function withoutSurround(crop: HTMLCanvasElement): HTMLCanvasElement {
+  const grid = 96, seen = blackSurround(pixels(crop, grid, grid), grid, grid);
+  if (!seen) return crop;
+  const canvas = (side: number) => { const c = document.createElement('canvas'); c.width = c.height = side; return c; };
+  const mask = canvas(grid), m = mask.getContext('2d')!, shape = m.createImageData(grid, grid);
+  seen.keep.forEach((v, i) => { shape.data[i * 4 + 3] = v * 255; });
+  m.putImageData(shape, 0, 0);
+  const field = canvas(crop.width), f = field.getContext('2d')!;
+  f.imageSmoothingQuality = 'high';
+  f.drawImage(crop, 0, 0);
+  f.globalCompositeOperation = 'destination-in';
+  f.drawImage(mask, 0, 0, crop.width, crop.width);
+  const out = canvas(crop.width), g = out.getContext('2d')!, k = crop.width / grid, { left, top, right, bottom } = seen.box;
+  const size = Math.max(right - left, bottom - top) * k;
+  g.fillStyle = `rgb(${seen.background.map(Math.round).join(',')})`;
+  g.fillRect(0, 0, crop.width, crop.width);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(field, (left + right) / 2 * k - size / 2, (top + bottom) / 2 * k - size / 2, size, size, 0, 0, crop.width, crop.width);
+  return out;
+}
+
 const FINDER_SCALES = [384, 768, 1536]; // short side of the photo in pixels: large, medium and small targets
 const MAP_SCALES = [1, 1.75]; // short side of the photo, in model inputs: targets that fill much of the photo, such as insects
 const MAX_AREA = 4_000_000;
@@ -144,6 +169,13 @@ export function findField(photo: HTMLCanvasElement): Field | null {
   const rgb = pixels(photo, w, h);
   const f = fieldCircle(Float32Array.from({ length: w * h }, (_, i) => rgb[i * 3] * 0.299 + rgb[i * 3 + 1] * 0.587 + rgb[i * 3 + 2] * 0.114), w, h);
   return f && { x: f.x / k, y: f.y / k, radius: f.radius / k };
+}
+
+/** The largest square of the eyepiece field, or of the middle of the photo when no field shows. */
+export function wholeView(photo: HTMLCanvasElement, field: Field | null): Square {
+  const size = Math.min(photo.width, photo.height, field ? field.radius * 2 : Infinity);
+  const from = (middle: number, side: number) => Math.max(0, Math.min(side - size, middle - size / 2));
+  return { size, x: from(field?.x ?? photo.width / 2, photo.width), y: from(field?.y ?? photo.height / 2, photo.height) };
 }
 
 /** Looks inside the eyepiece field only, so that small targets are read as large as the photo allows. */
