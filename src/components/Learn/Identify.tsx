@@ -7,8 +7,8 @@ import { getCompare, getSpecies, useAsync } from '../../learn/api';
 import { portraitOfClass, portraitSrc } from '../../lib/portraits';
 import { useLearn } from '../../learn/context';
 import type { EggSize } from '../../learn/types';
-import { cut, findField, findTargets, MARGIN, loadIdentifier, readPhoto, sharpSide, shippedPhoto, similarPhotos, type Reading, type Similar } from '../../learn/identify';
-import { askFeatures, average, lengthInField, measured, percent, rank, readFeatures, standsOut, tellApart, type Candidate, type Field, type IdentifyMeta, type Specimen, type Square } from '../../lib/identifyScore';
+import { cut, findField, findTargets, MARGIN, loadIdentifier, readPhoto, sharpSide, shippedPhoto, similarPhotos, wholeView, withoutSurround, type Reading, type Similar } from '../../learn/identify';
+import { askFeatures, average, lengthInField, measured, percent, rank, readFeatures, standsOut, tellApart, withView, type Candidate, type Field, type IdentifyMeta, type Specimen, type Square } from '../../lib/identifyScore';
 import { PhotoFramer } from './PhotoFramer';
 import { CameraDialog } from './CameraDialog';
 import { SecondOpinion } from './SecondOpinion';
@@ -72,9 +72,16 @@ export default function Identify() {
   useEffect(start, []);
 
   const field = useMemo(() => photo && findField(photo), [photo]);
-  const readView = async (canvas: HTMLCanvasElement, side: number, sharp: HTMLCanvasElement): Promise<View> => ({
-    ...(await readPhoto(canvas)), sharp: sharp.toDataURL('image/jpeg', 0.92), thumb: canvas.toDataURL('image/jpeg', 0.8), pixels: side / MARGIN, perField: field && side / MARGIN / (field.radius * 2),
-  });
+  const readView = async (canvas: HTMLCanvasElement, side: number, sharp: HTMLCanvasElement): Promise<View> => {
+    const clean = withoutSurround(canvas);
+    return { ...(await readPhoto(clean)), sharp: sharp.toDataURL('image/jpeg', 0.92), thumb: clean.toDataURL('image/jpeg', 0.8), pixels: side / MARGIN, perField: field && side / MARGIN / (field.radius * 2) };
+  };
+  /** A target the program framed itself, read together with the view around it. */
+  const readFound = async (t: Square): Promise<View> => {
+    const view = await readView(cut(photo!, t), t.size, cut(photo!, t, sharpSide(t.size))), around = wholeView(photo!, field);
+    if (t.size > around.size * 0.9) return view;
+    return { ...view, probs: withView(view.probs, (await readPhoto(withoutSurround(cut(photo!, around)))).probs, meta!.sure) };
+  };
   const estimate = (list: View[], x: number | null) => {
     const known = list.flatMap(v => v.perField === null ? [] : [v.perField]);
     return x && known.length ? lengthInField(average(known.map(v => [v]))[0], { radius: 0.5 }, x) : null;
@@ -106,7 +113,7 @@ export default function Identify() {
       if (stop) return;
       if (t[0] && (standsOut(t) || t[0].score >= meta.sure)) {
         // Obvious where to look: answer right away, unless the name is unsure and other targets compete, or the person has started framing.
-        const view = await readView(cut(photo, t[0]), t[0].size, cut(photo, t[0], sharpSide(t[0].size)));
+        const view = await readFound(t[0]);
         const near = await similarPhotos([view]);
         if (stop) return;
         const { verdict } = rank(view.probs, meta, { specimen, cosine: near.best, length: estimate([view], objective), stage: view.stage });
@@ -114,7 +121,7 @@ export default function Identify() {
       }
       if (!t.length) {
         const side = Math.min(photo.width, photo.height);
-        const whole = rank((await readPhoto(cut(photo, { x: (photo.width - side) / 2, y: (photo.height - side) / 2, size: side }))).probs, meta);
+        const whole = rank((await readPhoto(withoutSurround(cut(photo, { x: (photo.width - side) / 2, y: (photo.height - side) / 2, size: side })))).probs, meta);
         if (stop) return;
         setHint(whole.verdict === 'none' && whole.candidates[0].cls.kind === 'other' ? `整張看起來是${whole.candidates[0].cls.zh.replace(/（.*/, '')}，沒有找到明顯的蟲或蟲卵。` : '沒有找到明顯的蟲或蟲卵。');
       }
@@ -144,7 +151,7 @@ export default function Identify() {
   const pick = async (t: Square) => {
     if (busy || !photo) return;
     setBusy(true);
-    try { await show(await readView(cut(photo, t), t.size, cut(photo, t, sharpSide(t.size)))); } catch (e) { console.error(e); toast.error('辨識失敗，請再試一次。'); } finally { setBusy(false); }
+    try { await show(await readFound(t)); } catch (e) { console.error(e); toast.error('辨識失敗，請再試一次。'); } finally { setBusy(false); }
   };
   const drop = async (i: number) => {
     const next = views.filter((_, k) => k !== i);

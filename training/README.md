@@ -53,6 +53,6 @@ python export_onnx.py dataset.npz final model.onnx
 - **照片不在這裡。** 訓練照片來自多個來源，授權各不相同，所以只公開程式。沒有照片就不能直接重現成績。
 - 這是整理過的版本。特徵標記、易混淆蟲種的計算、影像增強和損失函數，都和最後一次訓練使用的程式比對過，結果相同。
 - 網站的模型是三個版本的權重平均，前面的版本用較早的設定訓練。
-- 網站的測試成績記在 `public/models/identify/meta.json`：4,618 張測試照片，第一名答對 76.0%，前三名 87.0%。網站另外會先找出照片裡的目標，所以和 `evaluate.py` 的數字會有些微差異。
+- 網站的測試成績記在 `public/models/identify/meta.json`：4,618 張測試照片，第一名答對 75.6%，前三名 87.2%。網站另外會先找出照片裡的目標，所以和 `evaluate.py` 的數字會有些微差異。
 - 骨幹是 Google 公開的 EfficientNetV2B0（ImageNet 權重）；`confusion.py` 使用 Google 的 SigLIP 2 影像特徵。程式以 TensorFlow 撰寫，由 AI（Claude）依團隊的要求撰寫並協助整理。
 - 辨識結果供學習參考，不能當作檢驗報告。
